@@ -6,10 +6,10 @@
   color: var(--text-primary);
   font-family: var(--font-family);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* ── Top Navigation Bar — Translucent Glassmorphism ── */
+/* ── Top Navigation Bar - Translucent Glassmorphism ── */
 .lex-nav {
   position: sticky;
   top: 0;
@@ -640,4 +640,80 @@
   .lex-scroll-section {
     padding: 40px 14px;
   }
+}
+
+/* ── Hero composition ── */
+.lex-hero { padding-top: 0; }
+
+.lex-hero-intro {
+  min-height: min(calc(100svh - 230px), 720px);
+  padding: 56px 0 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lex-hero-title {
+  font-size: clamp(1.85rem, 5.2vw, 4.25rem);
+  line-height: 1.08;
+  max-width: 1000px;
+  margin-bottom: 24px;
+  text-wrap: balance;
+}
+
+.lex-hero-tagline { margin-bottom: 72px; text-wrap: balance; }
+
+.lex-hero-btn-wrap { margin-bottom: 72px; }
+
+.lex-hero-btn { padding: 16px 34px; font-size: 1rem; }
+
+.lex-hero-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.lex-hero-more:hover { color: var(--color-action); }
+
+.lex-showcase-section { margin-bottom: 0; scroll-margin-top: 110px; }
+
+/* ── Footer ── */
+.lex-footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(203, 213, 225, 0.7);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.lex-footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.lex-footer-logo { height: 26px; width: auto; }
+
+@media (max-width: 900px) {
+  .lex-hero-intro { min-height: auto; padding: 72px 0 56px; }
+  .lex-footer-inner { flex-direction: column; text-align: center; gap: 12px; }
+}
+
+.lex-nav-container { gap: 16px; }
+.lex-nav-cta { white-space: nowrap; flex-shrink: 0; }
+
+@media (max-width: 600px) {
+  .lex-brand-logo-full { height: auto; width: 100%; max-width: 150px; }
 }

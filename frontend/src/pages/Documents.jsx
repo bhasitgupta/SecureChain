@@ -242,10 +242,10 @@ export default function Documents() {
           <tbody>
             {filtered.map(doc => (
               <tr key={doc.documentId} style={{ cursor: 'pointer' }} onClick={() => handleDocClick(doc)}>
-                <td className="font-mono text-sm" style={{ color: 'var(--color-action)', fontWeight: 600 }}>{doc.documentId || '—'}</td>
+                <td className="font-mono text-sm" style={{ color: 'var(--color-action)', fontWeight: 600 }}>{doc.documentId || '-'}</td>
                 <td style={{ fontWeight: 500 }}>{doc.title || doc.fileName || 'Untitled Document'}</td>
                 <td><span className="badge badge-info">V{doc.latestVersion || 1}</span></td>
-                <td className="font-mono text-xs">{truncateHash(doc.hash || '—')}</td>
+                <td className="font-mono text-xs">{truncateHash(doc.hash || '-')}</td>
                 <td className="font-mono text-xs">
                   {doc.txHash && typeof doc.txHash === 'string' && doc.txHash.length === 66 && doc.txHash.startsWith('0x') ? (
                     <a 
@@ -259,7 +259,7 @@ export default function Documents() {
                       {doc.txHash.slice(0, 8)}... <ExternalLink size={10} />
                     </a>
                   ) : (
-                    <span className="text-tertiary font-mono">—</span>
+                    <span className="text-tertiary font-mono">-</span>
                   )}
                 </td>
                 <td><span className={`badge badge-${getStatusColor(doc.status || 'ANCHORED')}`}>{doc.status || 'ANCHORED'}</span></td>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchRecoveryProviders, registerRecoveryProviderAPI } from '../lib/api';
 import { formatDate, truncateAddress, getStatusColor } from '../utils/formatters';
-import { KeyRound, Plus, ShieldAlert, CheckCircle, ArrowRight, Info, Loader2, RefreshCw, FileText } from 'lucide-react';
+import { KeyRound, Plus, ShieldAlert, CheckCircle, Info, Loader2, RefreshCw, FileText } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import './Recovery.css';
 
@@ -106,7 +106,7 @@ export default function Recovery() {
       <div className="card" style={{ marginBottom: 'var(--space-lg)', background: 'var(--color-accent-soft)' }}>
         <div className="flex items-start justify-between flex-wrap gap-md">
           <div className="flex items-start gap-md" style={{ flex: 1, minWidth: 260 }}>
-            <Info size={18} style={{ color: 'var(--status-info)', flexShrink: 0, marginTop: 2 }} />
+            <Info size={18} style={{ color: 'var(--color-slate-500)', flexShrink: 0, marginTop: 2 }} />
             <div>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>How Recovery Works</div>
               <div className="text-sm text-secondary">
@@ -135,7 +135,6 @@ export default function Recovery() {
             <div key={step} className="recovery-flow-step">
               <div className="recovery-flow-node">{i + 1}</div>
               <span>{step}</span>
-              {i < 6 && <ArrowRight size={14} className="text-tertiary" />}
             </div>
           ))}
         </div>

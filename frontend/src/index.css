@@ -33,7 +33,7 @@
   --text-tertiary: #64748B;
   --text-inverse: #FFFFFF;
 
-  /* Sidebar — Frosted Glassmorphism */
+  /* Sidebar - Frosted Glassmorphism */
   --sidebar-bg: rgba(255, 255, 255, 0.78);
   --sidebar-hover: rgba(241, 245, 249, 0.85);
   --sidebar-active: rgba(223, 241, 241, 0.45);
@@ -70,7 +70,7 @@
   --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Status Colors — all derived from the four palette colors */
+  /* Status Colors - all derived from the four palette colors */
   --status-success: #BBD5DA;             /* medium accent = positive/done */
   --status-warning: #FF0000;             /* action red = attention */
   --status-error: #FF0000;               /* action red = error */
@@ -124,7 +124,7 @@ body {
   background: var(--color-base);
   color: var(--text-primary);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   touch-action: manipulation;
 }
@@ -632,4 +632,62 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
 
 .tooltip:hover::after {
   opacity: 1;
+}
+
+/* ===== SEARCH FIELD ===== */
+.search-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.search-input-wrap .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.input.search-input {
+  padding-left: 40px;
+}
+
+/* ===== LAYOUT POLISH ===== */
+.page { margin: 0 auto; }
+
+/* The beam border spills past a scrolling box and forces a scrollbar */
+.table-container.card::after { display: none; }
+
+.table-container.card {
+  background: var(--color-base-white);
+  overflow-x: auto;
+}
+
+.table th { white-space: nowrap; }
+
+.badge { white-space: nowrap; }
+
+.badge-owner {
+  background: var(--color-slate-900);
+  color: var(--text-inverse);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-slate-900);
+  outline-offset: 2px;
+}
+
+.input:focus-visible { outline: none; }
+
+@media (min-width: 769px) {
+  .page { padding: var(--space-sm) var(--space-md) var(--space-xl); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

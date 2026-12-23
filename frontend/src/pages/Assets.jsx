@@ -360,14 +360,12 @@ export default function Assets() {
               <div key={asset.tokenId} className="card card-interactive asset-card">
                 <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-md)' }}>
                   <div className="asset-token-id">
-                    <Gem size={16} style={{ color: 'var(--status-pending)' }} />
+                    <Gem size={16} style={{ color: 'var(--color-slate-500)' }} />
                     <span className="font-mono">#{asset.tokenId}</span>
                   </div>
                   <div className="flex items-center gap-xs">
                     {isMyAsset ? (
-                      <span className="badge badge-primary font-mono" style={{ background: '#2563EB', color: '#fff', fontSize: '0.72rem', padding: '2px 6px' }}>
-                        YOU (Owner)
-                      </span>
+                      <span className="badge badge-owner">You own this</span>
                     ) : (
                       !isPrivilegedRole && (
                         <span className="badge font-mono" style={{ background: '#0F766E', color: '#fff', fontSize: '0.72rem', padding: '2px 6px' }}>
@@ -468,7 +466,7 @@ export default function Assets() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="text-xs text-tertiary">Minted</div>
-                    <div className="text-sm">{formatDate(asset.createdAt)}</div>
+                    <div className="text-sm" title={formatDate(asset.createdAt)}>{new Date(asset.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
                   </div>
                 </div>
 
@@ -721,7 +719,7 @@ export default function Assets() {
                 <span>
                   Transferred successfully!
                   {transferModal.success.txHash && (
-                    <> — <a href={`https://amoy.polygonscan.com/tx/${transferModal.success.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View on Polygonscan</a></>
+                    <> - <a href={`https://amoy.polygonscan.com/tx/${transferModal.success.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View on Polygonscan</a></>
                   )}
                 </span>
               </div>

@@ -1,17 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, ArrowDown, X, Shield, CheckCircle2, Award } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, X, Fingerprint, KeyRound, GitBranch } from 'lucide-react';
 import WalletSelector from '../components/Auth/WalletSelector';
 import ThreeBackground from '../components/Common/ThreeBackground';
-import ShapeBlur from '../components/ui/ShapeBlur';
 import BorderGlow from '../components/ui/BorderGlow';
 import { AnimatedBorder } from '../components/ui/button-border';
 import ScrollStack, { ScrollStackItem } from '../components/ui/ScrollStack';
 import './Landing.css';
 
 export default function Landing() {
-  const { isConnected, loading } = useAuth();
+  const { isConnected } = useAuth();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -32,7 +31,7 @@ export default function Landing() {
     <div className="lex-landing">
       {/* ── 3D Interactive Three.js Cryptographic Mesh ── */}
       <ThreeBackground opacity={0.7} />
-      {/* ── Top Navigation Bar — Translucent Glass ── */}
+      {/* ── Top Navigation Bar - Translucent Glass ── */}
       <header className="lex-nav">
         <div className="lex-nav-container">
           <div className="lex-nav-brand">
@@ -48,8 +47,7 @@ export default function Landing() {
       {/* ── Hero Section ── */}
       <main className="lex-hero">
         <div className="lex-hero-container">
-
-
+          <div className="lex-hero-intro">
           <h1 className="lex-hero-title">
             YOUR SOVEREIGN PARTNER IN EVERY TRANSACTION
           </h1>
@@ -73,20 +71,13 @@ export default function Landing() {
             </button>
           </div>
 
-          {/* ── The Whole Second Page Structured As Cinematic ScrollStack Cards ── */}
-          <section className="lex-showcase-section">
-            <div className="lex-showcase-shapeblur-bg">
-              <ShapeBlur
-                variation={0}
-                pixelRatioProp={typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1}
-                shapeSize={0.95}
-                roundness={0.4}
-                borderSize={0.04}
-                circleSize={0.45}
-                circleEdge={0.8}
-              />
-            </div>
+          <a className="lex-hero-more" href="#platform">
+            Explore the platform <ArrowDown size={15} />
+          </a>
+          </div>
 
+          {/* ── The Whole Second Page Structured As Cinematic ScrollStack Cards ── */}
+          <section className="lex-showcase-section" id="platform">
             <ScrollStack
               className="lex-page-scrollstack"
               itemDistance={100}
@@ -146,7 +137,7 @@ export default function Landing() {
 
                     <div className="lex-card-manifesto">
                       <p className="lex-card-manifesto-text">
-                        At SecureChain, We Deliver Sovereign Blockchain Solutions Through Expertise, Precision, And A <span className="highlight">Security Focused Mindset</span>. Backed By Cryptographic Proof And Immutable Governance, We Protect Every Record Every Step Of The Way.
+                        At SecureChain, we deliver sovereign blockchain solutions through expertise, precision, and a <span className="highlight">security focused mindset</span>. Backed by cryptographic proof and immutable governance, we protect every record every step of the way.
                       </p>
                     </div>
                   </div>
@@ -174,6 +165,7 @@ export default function Landing() {
 
                     <div className="lex-pillars-grid">
                       <div className="lex-pillar-box">
+                        <div className="lex-pillar-icon"><Fingerprint size={22} /></div>
                         <div className="lex-pillar-num">01 / IDENTITY</div>
                         <h4 className="lex-pillar-title">Zero-Knowledge DID Registry</h4>
                         <p className="lex-pillar-desc">
@@ -182,6 +174,7 @@ export default function Landing() {
                       </div>
 
                       <div className="lex-pillar-box">
+                        <div className="lex-pillar-icon"><KeyRound size={22} /></div>
                         <div className="lex-pillar-num">02 / ACCESS</div>
                         <h4 className="lex-pillar-title">Smart Contract RBAC</h4>
                         <p className="lex-pillar-desc">
@@ -190,6 +183,7 @@ export default function Landing() {
                       </div>
 
                       <div className="lex-pillar-box">
+                        <div className="lex-pillar-icon"><GitBranch size={22} /></div>
                         <div className="lex-pillar-num">03 / PROOF</div>
                         <h4 className="lex-pillar-title">Immutable Merkle Anchors</h4>
                         <p className="lex-pillar-desc">
@@ -259,6 +253,14 @@ export default function Landing() {
         </div>
       </main>
 
+      <footer className="lex-footer">
+        <div className="lex-footer-inner">
+          <img src="/logo-full.png" alt="SecureChain" className="lex-footer-logo" />
+          <p>Secure identity, controlled access and verifiable asset ownership.</p>
+          <span>© {new Date().getFullYear()} SecureChain</span>
+        </div>
+      </footer>
+
       {/* ── Wallet Selector Modal ── */}
       {modalOpen && (
         <div className="lex-modal-backdrop" onClick={() => setModalOpen(false)}>
@@ -268,7 +270,7 @@ export default function Landing() {
                 <span className="lex-modal-tag">OFFICIAL GATEWAY</span>
                 <h3 className="lex-modal-title">Connect Wallet</h3>
               </div>
-              <button className="lex-modal-close" onClick={() => setModalOpen(false)}>
+              <button className="lex-modal-close" aria-label="Close" onClick={() => setModalOpen(false)}>
                 <X size={18} />
               </button>
             </div>

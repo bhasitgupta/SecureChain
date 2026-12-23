@@ -1,4 +1,4 @@
-/* ── TopBar Header — Frosted Glassmorphism ── */
+/* ── TopBar Header - Frosted Glassmorphism ── */
 
 .topbar {
   height: var(--topbar-height);
@@ -596,4 +596,13 @@
   .topbar-wallet-btn .wallet-chevron {
     display: none;
   }
+}
+
+/* Keep every control inside a phone-width bar */
+@media (max-width: 480px) {
+  .topbar { padding: 0 10px; gap: 8px; }
+  .topbar-left { min-width: 0; flex: 1; }
+  .context-page { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-role-badge-static { display: none; }
+  .topbar-right { flex-shrink: 0; }
 }

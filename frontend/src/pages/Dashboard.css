@@ -1,4 +1,4 @@
-/* ── Dashboard — Frosted Glassmorphism with Slate-Gray Blocks & Crimson Accents ── */
+/* ── Dashboard - Frosted Glassmorphism with Slate-Gray Blocks & Crimson Accents ── */
 
 .stat-card {
   animation: fadeIn 0.4s ease-out both;
@@ -249,4 +249,96 @@
   .pipeline-label {
     text-align: left;
   }
+}
+
+/* ── Layout: pipeline on its own row, activity beside anchors ── */
+.dashboard-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.stat-icon-accent {
+  background: var(--color-action-light);
+  border-color: rgba(255, 0, 0, 0.2);
+  color: var(--color-action);
+}
+
+.stat-value { font-variant-numeric: tabular-nums; }
+
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0;
+}
+
+.pipeline-step { min-width: 0; padding: 0 4px; }
+
+.pipeline-label { font-size: 0.6875rem; }
+
+.anchor-stats { gap: 10px; }
+
+.anchor-stat { padding: 16px 6px; }
+
+.anchor-stat-label { font-size: 0.65rem; letter-spacing: 0.03em; }
+
+.chain-visual { justify-content: space-between; gap: 18px; }
+
+.chain-block { flex: 1 0 auto; text-align: center; padding: 8px 10px; }
+
+.chain-block::after { right: -16px; }
+
+@media (max-width: 1280px) {
+  .dashboard-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .pipeline { grid-template-columns: 1fr; gap: 14px; }
+  .pipeline-step {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .pipeline-label { text-align: left; }
+  .pipeline-line {
+    display: block;
+    top: 32px;
+    left: 19px;
+    width: 2px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .anchor-stats { grid-template-columns: repeat(3, 1fr); }
+  .chain-visual { flex-wrap: nowrap; }
+}
+
+@media (min-width: 641px) {
+  .dashboard-split .chain-visual-container { padding: 12px; }
+}
+
+.dashboard-split .chain-visual { gap: 16px; overflow: hidden; }
+
+.dashboard-split .chain-block {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.dashboard-split .chain-block::after { right: -14px; }
+
+.dashboard-split .table { min-width: 540px; }
+
+.dashboard-split .table th,
+.dashboard-split .table td { padding-left: 12px; padding-right: 12px; }
+
+@media (max-width: 768px) {
+  .page > .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .stat-card { padding: 16px 14px; }
+  .stat-value { font-size: 2rem; }
 }

@@ -662,7 +662,7 @@ export default function RBAC() {
           <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>
             {toast.message}
             {toast.txHash && (
-              <> — <a href={`https://amoy.polygonscan.com/tx/${toast.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'var(--color-action)' }}>View on Polygonscan</a></>
+              <> - <a href={`https://amoy.polygonscan.com/tx/${toast.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'var(--color-action)' }}>View on Polygonscan</a></>
             )}
           </span>
         </div>

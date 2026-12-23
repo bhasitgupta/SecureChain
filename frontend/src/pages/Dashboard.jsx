@@ -1,15 +1,22 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { dashboardStats, mockDocuments, mockAuditEvents } from '../utils/mockData';
 import { DOC_STATES } from '../utils/constants';
-import { formatDate, getStatusColor } from '../utils/formatters';
-import { fetchDashboardStats, fetchAuditEvents, fetchDocuments } from '../lib/api';
-import { Users, Gem, FileText, ShieldCheck, TrendingUp, Anchor, ArrowRight, Activity, ScrollText } from 'lucide-react';
+import { formatDate, truncateAddress } from '../utils/formatters';
+import { fetchDashboardStats, fetchAuditEvents, fetchDocuments, fetchAssets } from '../lib/api';
+import { Users, Gem, FileText, ShieldCheck, Anchor, ArrowRight, Activity, ScrollText } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import { AnimatedBorder } from '../components/ui/button-border';
 import BorderGlow from '../components/ui/BorderGlow';
 import './Dashboard.css';
 
+const shortId = (v) => (typeof v === 'string' && /^0x[0-9a-f]{40,}$/i.test(v) ? truncateAddress(v) : v);
+const spaced = (name) => name.replace(/([a-z])([A-Z])/g, '$1 $2');
+
 export default function Dashboard() {
+  const navigate = useNavigate();
+  const { role } = useAuth();
   const [statsData, setStatsData] = useState({
     activeIdentities: dashboardStats.activeIdentities,
     totalIdentities: dashboardStats.totalIdentities,
@@ -50,15 +57,22 @@ export default function Dashboard() {
         const docs = await fetchDocuments();
         if (docs && docs.length > 0) setDocList(docs);
       } catch {}
+
+      try {
+        const assets = await fetchAssets();
+        if (assets?.length) {
+          setStatsData(prev => ({ ...prev, totalAssets: Math.max(prev.totalAssets, assets.length) }));
+        }
+      } catch {}
     }
     loadData();
   }, []);
 
   const stats = [
-    { label: 'Active Identities', value: statsData.activeIdentities, total: statsData.totalIdentities, icon: Users, color: 'var(--status-info)' },
-    { label: 'Digital Assets', value: statsData.totalAssets, icon: Gem, color: 'var(--status-pending)' },
-    { label: 'Documents', value: statsData.totalDocuments, icon: FileText, color: 'var(--status-success)' },
-    { label: 'Verified Proofs', value: statsData.verifiedDocs, total: statsData.totalDocuments, icon: ShieldCheck, color: 'var(--color-action)' },
+    { label: 'Active Identities', value: statsData.activeIdentities, total: statsData.totalIdentities, icon: Users },
+    { label: 'Digital Assets', value: statsData.totalAssets, icon: Gem },
+    { label: 'Documents', value: statsData.totalDocuments, icon: FileText },
+    { label: 'Verified Proofs', value: statsData.verifiedDocs, total: statsData.totalDocuments, icon: ShieldCheck, accent: true },
   ];
 
   return (
@@ -82,7 +96,7 @@ export default function Dashboard() {
             <div className="card card-interactive stat-card" style={{ animationDelay: `${i * 0.08}s`, position: 'relative', height: '100%' }}>
               <AnimatedBorder radius={16} size={60} duration={4 + i * 0.8} />
               <div className="stat-card-header">
-                <div className="stat-icon" style={{ background: `${s.color}15`, color: s.color }}>
+                <div className={`stat-icon ${s.accent ? 'stat-icon-accent' : ''}`}>
                   <s.icon size={20} />
                 </div>
                 {s.total > 0 && <span className="text-xs text-tertiary">of {s.total}</span>}
@@ -94,7 +108,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="grid-2" style={{ marginBottom: 'var(--space-xl)' }}>
+      <div style={{ marginBottom: 'var(--space-lg)' }}>
         {/* Document Pipeline */}
         <div className="card dashboard-static-card" style={{ position: 'relative' }}>
           <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-md)' }}>
@@ -119,6 +133,51 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="dashboard-split">
+      {/* Recent Activity */}
+      <div className="card" style={{ position: 'relative' }}>
+        <AnimatedBorder radius={16} size={110} duration={10} />
+        <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
+          <h3>Recent Activity</h3>
+          {role !== 'USER' && (
+            <button className="btn btn-ghost btn-sm" onClick={() => navigate('/audit')}>View All <ArrowRight size={14} /></button>
+          )}
+        </div>
+        {recentEvents.length === 0 ? (
+          <EmptyState
+            icon={ScrollText}
+            message="No activity recorded"
+            description="System activity and blockchain transactions will appear here."
+          />
+        ) : (
+          <div className="table-container">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Actor</th>
+                  <th>Target</th>
+                  <th>Block</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentEvents.slice(0, 5).map((e, idx) => (
+                  <tr key={e.id || idx}>
+                    <td><span className={`badge badge-${getEventColor(e.event || e.event_name || '')}`}>{spaced(e.event || e.event_name || 'Event')}</span></td>
+                    <td className="font-mono text-sm">{shortId(e.actor || (e.decoded && e.decoded.account) || 'System')}</td>
+                    <td className="text-sm">{shortId(e.target || e.contract_addr || '-')}</td>
+                    <td className="font-mono text-sm">{e.block || e.block_number || 'Live'}</td>
+                    <td className="text-sm text-secondary">{formatDate(e.timestamp || e.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
         {/* Blockchain Stats */}
         <div className="card dashboard-static-card" style={{ position: 'relative' }}>
@@ -142,55 +201,14 @@ export default function Dashboard() {
           </div>
           <div className="chain-visual-container">
             <div className="chain-visual">
-              {[1,2,3,4,5].map(i => (
-                <div key={i} className="chain-block" style={{ animationDelay: `${i * 0.15}s` }}>
-                  <span>B-{58234000 + i * 1000}</span>
+              {['SHA-256', 'Merkle Root', 'Polygon'].map((label, i) => (
+                <div key={label} className="chain-block" style={{ animationDelay: `${i * 0.15}s` }}>
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Recent Activity */}
-      <div className="card" style={{ position: 'relative' }}>
-        <AnimatedBorder radius={16} size={110} duration={10} />
-        <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
-          <h3>Recent Activity</h3>
-          <button className="btn btn-ghost btn-sm">View All <ArrowRight size={14} /></button>
-        </div>
-        {recentEvents.length === 0 ? (
-          <EmptyState
-            icon={ScrollText}
-            message="No activity recorded"
-            description="System activity and blockchain transactions will appear here."
-          />
-        ) : (
-          <div className="table-container">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Event</th>
-                  <th>Actor</th>
-                  <th>Target</th>
-                  <th>Block</th>
-                  <th>Time</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentEvents.slice(0, 5).map((e, idx) => (
-                  <tr key={e.id || idx}>
-                    <td><span className={`badge badge-${getEventColor(e.event || e.event_name || '')}`}>{e.event || e.event_name}</span></td>
-                    <td className="font-mono text-sm">{e.actor || (e.decoded && e.decoded.account) || 'System'}</td>
-                    <td className="text-sm">{e.target || e.contract_addr || '—'}</td>
-                    <td className="font-mono text-sm">{e.block || e.block_number || 'Live'}</td>
-                    <td className="text-sm text-secondary">{formatDate(e.timestamp || e.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
     </div>
   );

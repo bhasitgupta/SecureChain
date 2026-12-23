@@ -286,7 +286,7 @@ export default function Identity() {
                 <span>
                   Registered on-chain! DID: {truncateAddress(successMsg.did)}
                   {successMsg.txHash && (
-                    <> — <a href={`https://amoy.polygonscan.com/tx/${successMsg.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View Tx on Polygonscan</a></>
+                    <> - <a href={`https://amoy.polygonscan.com/tx/${successMsg.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View Tx on Polygonscan</a></>
                   )}
                 </span>
               </div>

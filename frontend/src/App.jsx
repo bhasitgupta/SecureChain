@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AppLayout from './components/Layout/AppLayout';
 import useLenis from './hooks/useLenis';
 
-// Lazy-loaded pages — loaded on first navigation, never on initial load
+// Lazy-loaded pages - loaded on first navigation, never on initial load
 const Landing    = lazy(() => import('./pages/Landing'));
 const Dashboard  = lazy(() => import('./pages/Dashboard'));
 const Identity   = lazy(() => import('./pages/Identity'));

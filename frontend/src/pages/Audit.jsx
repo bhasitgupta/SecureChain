@@ -66,12 +66,12 @@ export default function Audit() {
     <div className="page">
       <div className="page-header">
         <h1>Audit Trail</h1>
-        <p>Immutable blockchain event history — Polygon Amoy is the cryptographic authority</p>
+        <p>Immutable blockchain event history - Polygon Amoy is the cryptographic authority</p>
       </div>
 
       <div className="card" style={{ marginBottom: 'var(--space-lg)' }}>
         <div className="flex items-center gap-md flex-wrap">
-          <div className="search-input-wrap" style={{ flex: 1, minWidth: 200 }}>
+          <div className="search-input-wrap" style={{ flex: '1 1 320px' }}>
             <Search size={16} className="search-icon" />
             <input 
               className="input search-input" 
@@ -110,8 +110,8 @@ export default function Audit() {
           <tbody>
             {filtered.map(e => (
               <tr key={e.id}>
-                <td><span className={`badge badge-${getEventBadge(e.event)}`}>{e.event}</span></td>
-                <td className="font-mono text-sm">{e.actor}</td>
+                <td><span className={`badge badge-${getEventBadge(e.event)}`}>{(e.event || '').replace(/([a-z])([A-Z])/g, '$1 $2')}</span></td>
+                <td className="font-mono text-sm" title={e.actor}>{typeof e.actor === 'string' && e.actor.length > 20 ? `${e.actor.slice(0, 6)}...${e.actor.slice(-4)}` : e.actor}</td>
                 <td className="text-sm font-mono">{typeof e.target === 'string' && e.target.length > 20 ? `${e.target.slice(0, 10)}...${e.target.slice(-6)}` : e.target}</td>
                 <td className="font-mono text-sm">{e.block}</td>
                 <td className="font-mono text-xs">
@@ -128,7 +128,7 @@ export default function Audit() {
                     <span className="text-secondary font-mono">{e.txHash ? `${e.txHash.slice(0, 10)}...` : 'Confirmed'}</span>
                   )}
                 </td>
-                <td className="text-sm text-secondary">{formatDate(e.timestamp)}</td>
+                <td className="text-sm text-secondary" style={{ whiteSpace: 'nowrap' }}>{formatDate(e.timestamp)}</td>
               </tr>
             ))}
           </tbody>
