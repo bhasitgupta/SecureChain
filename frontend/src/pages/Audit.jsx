@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { mockAuditEvents } from '../utils/mockData';
 import { formatDate } from '../utils/formatters';
 import { fetchAuditEvents } from '../lib/api';
 import { Search, Filter, ExternalLink, ScrollText } from 'lucide-react';
@@ -15,7 +16,7 @@ function getEventBadge(event) {
 }
 
 export default function Audit() {
-  const [events, setEvents] = useState([]);
+  const [events, setEvents] = useState(mockAuditEvents);
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -65,17 +66,16 @@ export default function Audit() {
     <div className="page">
       <div className="page-header">
         <h1>Audit Trail</h1>
-        <p>Identity, role, asset and document events recorded for this system</p>
+        <p>Immutable blockchain event history - Polygon Amoy is the cryptographic authority</p>
       </div>
 
       <div className="card" style={{ marginBottom: 'var(--space-lg)' }}>
         <div className="flex items-center gap-md flex-wrap">
-          <div className="search-input-wrap" style={{ flex: 1, minWidth: 200 }}>
+          <div className="search-input-wrap" style={{ flex: '1 1 320px' }}>
             <Search size={16} className="search-icon" />
             <input 
               className="input search-input" 
-              placeholder="Search by event, actor or target" 
-              aria-label="Search audit trail"
+              placeholder="Search audit trail by event, actor, or target..." 
               value={search} 
               onChange={e => setSearch(e.target.value)} 
             />
@@ -86,7 +86,6 @@ export default function Audit() {
               <button 
                 key={t} 
                 className={`btn btn-sm ${filter === t ? 'btn-primary' : 'btn-ghost'}`} 
-                aria-pressed={filter === t}
                 onClick={() => setFilter(t)}
               >
                 {t === 'All' ? 'All' : t.replace(/([A-Z])/g, ' $1').trim()}
@@ -111,8 +110,8 @@ export default function Audit() {
           <tbody>
             {filtered.map(e => (
               <tr key={e.id}>
-                <td><span className={`badge badge-${getEventBadge(e.event)}`}>{e.event}</span></td>
-                <td className="font-mono text-sm">{e.actor}</td>
+                <td><span className={`badge badge-${getEventBadge(e.event)}`}>{(e.event || '').replace(/([a-z])([A-Z])/g, '$1 $2')}</span></td>
+                <td className="font-mono text-sm" title={e.actor}>{typeof e.actor === 'string' && e.actor.length > 20 ? `${e.actor.slice(0, 6)}...${e.actor.slice(-4)}` : e.actor}</td>
                 <td className="text-sm font-mono">{typeof e.target === 'string' && e.target.length > 20 ? `${e.target.slice(0, 10)}...${e.target.slice(-6)}` : e.target}</td>
                 <td className="font-mono text-sm">{e.block}</td>
                 <td className="font-mono text-xs">
@@ -129,7 +128,7 @@ export default function Audit() {
                     <span className="text-secondary font-mono">{e.txHash ? `${e.txHash.slice(0, 10)}...` : 'Confirmed'}</span>
                   )}
                 </td>
-                <td className="text-sm text-secondary">{formatDate(e.timestamp)}</td>
+                <td className="text-sm text-secondary" style={{ whiteSpace: 'nowrap' }}>{formatDate(e.timestamp)}</td>
               </tr>
             ))}
           </tbody>
@@ -138,7 +137,7 @@ export default function Audit() {
           <EmptyState 
             icon={ScrollText} 
             message="No audit events found" 
-            description="Try another filter, or clear the search." 
+            description="All smart contract and state transitions will be streamed here." 
           />
         )}
       </div>

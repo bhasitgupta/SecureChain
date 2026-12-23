@@ -5,8 +5,7 @@ import { fetchAssets, getCachedAssets, mintAsset, transferAssetOnChain, compress
 import { CONTRACT_ADDRESSES } from '../utils/constants';
 import { Gem, Plus, Search, ExternalLink, AlertCircle, CheckCircle2, Loader2, Send, Wallet, Copy, Check, RefreshCw, ImageOff, ZoomIn, X, Maximize2 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
-import useEscapeKey from '../hooks/useEscapeKey';
-import dialogRef from '../utils/dialogRef';
+import AssetArt from '../components/Common/AssetArt';
 import './Assets.css';
 
 export default function Assets() {
@@ -23,6 +22,16 @@ export default function Assets() {
   const [copiedId, setCopiedId] = useState(null);
   const [previewModal, setPreviewModal] = useState(null);
 
+  // Close lightbox on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setPreviewModal(null);
+    };
+    if (previewModal) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewModal]);
 
   // Mint Form State
   const [description, setDescription] = useState('');
@@ -64,6 +73,14 @@ export default function Assets() {
     loadAssetsData();
   }, []);
 
+  // Keyboard shortcut: close preview on Escape
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setPreviewModal(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleUpdate = () => loadAssetsData();
@@ -238,11 +255,6 @@ export default function Assets() {
 
   const nftContractAddr = CONTRACT_ADDRESSES.EnterpriseAssetNFT || '0xE97E0ea3a452a5099fd126721Db0DAfa96455e7D';
 
-  // Escape closes the top-most dialog only
-  useEscapeKey(!!previewModal, () => setPreviewModal(null));
-  useEscapeKey(showMint && !previewModal, () => setShowMint(false));
-  useEscapeKey(transferModal.open && !previewModal, closeTransferModal);
-
   return (
     <div className="page">
       <div className="page-header">
@@ -251,11 +263,11 @@ export default function Assets() {
             <div className="flex items-center gap-sm">
               <h1>Digital Assets</h1>
               {isPrivilegedRole ? (
-                <span className="badge badge-success">
+                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.3)', fontSize: '0.72rem', padding: '3px 8px' }}>
                   {role} Full Visibility
                 </span>
               ) : (
-                <span className="badge badge-info">
+                <span className="badge" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60A5FA', border: '1px solid rgba(59, 130, 246, 0.3)', fontSize: '0.72rem', padding: '3px 8px' }}>
                   Involved Wallet Scope
                 </span>
               )}
@@ -302,8 +314,7 @@ export default function Assets() {
             <Search size={16} className="search-icon" />
             <input 
               className="input search-input" 
-              placeholder="Search by ID, class, owner or description" 
-              aria-label="Search assets"
+              placeholder="Search assets by ID, class, owner, description..." 
               value={search} 
               onChange={e => setSearch(e.target.value)} 
             />
@@ -350,17 +361,15 @@ export default function Assets() {
               <div key={asset.tokenId} className="card card-interactive asset-card">
                 <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-md)' }}>
                   <div className="asset-token-id">
-                    <Gem size={16} style={{ color: 'var(--text-tertiary)' }} />
+                    <Gem size={16} style={{ color: 'var(--color-slate-500)' }} />
                     <span className="font-mono">#{asset.tokenId}</span>
                   </div>
                   <div className="flex items-center gap-xs">
                     {isMyAsset ? (
-                      <span className="badge badge-primary">
-                        You own this
-                      </span>
+                      <span className="badge badge-owner">You own this</span>
                     ) : (
                       !isPrivilegedRole && (
-                        <span className="badge badge-info">
+                        <span className="badge font-mono" style={{ background: '#0F766E', color: '#fff', fontSize: '0.72rem', padding: '2px 6px' }}>
                           Involved
                         </span>
                       )
@@ -380,11 +389,11 @@ export default function Assets() {
                       marginBottom: 'var(--space-md)', 
                       overflow: 'hidden', 
                       borderRadius: 8, 
-                      background: 'var(--color-slate-100)', 
+                      background: '#0F172A', 
                       display: 'flex', 
                       alignItems: 'center', 
                       justifyContent: 'center',
-                      border: '1px solid var(--card-border)',
+                      border: '1px solid #1E293B',
                       cursor: 'zoom-in',
                       position: 'relative',
                     }}
@@ -407,9 +416,8 @@ export default function Assets() {
                     </div>
                   </div>
                 ) : (
-                  <div className="asset-thumbnail-empty">
-                    <Gem size={28} aria-hidden="true" />
-                    <span className="text-xs">No image for token #{asset.tokenId}</span>
+                  <div className="asset-art">
+                    <AssetArt seed={`asset-${asset.tokenId}`} />
                   </div>
                 )}
 
@@ -437,14 +445,14 @@ export default function Assets() {
                           title="Copy address"
                           onClick={() => handleCopy(asset.ownerName, asset.tokenId)}
                         >
-                          {copiedId === asset.tokenId ? <Check size={12} style={{ color: 'var(--status-success)' }} /> : <Copy size={12} />}
+                          {copiedId === asset.tokenId ? <Check size={12} style={{ color: '#10B981' }} /> : <Copy size={12} />}
                         </button>
                       )}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="text-xs text-tertiary">Minted</div>
-                    <div className="text-sm">{formatDate(asset.createdAt)}</div>
+                    <div className="text-sm" title={formatDate(asset.createdAt)}>{new Date(asset.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
                   </div>
                 </div>
 
@@ -492,14 +500,14 @@ export default function Assets() {
       {/* Mint Modal */}
       {showMint && canMint && (
         <div className="modal-overlay" onClick={() => setShowMint(false)}>
-          <div className="modal-content card animate-fade-scale" role="dialog" aria-modal="true" aria-label="Mint new asset" tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="modal-content card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <h3 style={{ marginBottom: 'var(--space-xs)' }}>Mint New Asset On-Chain</h3>
             <p className="text-xs text-secondary" style={{ marginBottom: 'var(--space-md)' }}>
               Broadcasts an ERC-721 mint transaction to Polygon Amoy. Encodes your genuine image into on-chain metadata for Polygonscan.
             </p>
             
             {mintError && (
-              <div className="flex items-center justify-between gap-sm p-3 text-sm mb-3 notice notice-error" role="alert">
+              <div className="flex items-center justify-between gap-sm p-3 rounded text-sm mb-3" style={{ background: '#FEE2E2', color: '#991B1B' }}>
                 <div className="flex items-center gap-sm">
                   <AlertCircle size={16} /> <span>{mintError}</span>
                 </div>
@@ -507,7 +515,7 @@ export default function Assets() {
             )}
 
             {mintSuccess && (
-              <div className="p-3 text-sm mb-3 notice notice-success" role="status">
+              <div className="p-3 rounded text-sm mb-3" style={{ background: '#D1FAE5', color: '#065F46', border: '1px solid #A7F3D0' }}>
                 <div className="flex items-center gap-sm">
                   <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
                   <div>
@@ -518,9 +526,9 @@ export default function Assets() {
                           href={`https://amoy.polygonscan.com/tx/${mintSuccess.txHash}`} 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600, fontSize: '0.82rem' }}
+                          style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600, fontSize: '0.82rem' }}
                         >
-                          View Transaction on Polygonscan
+                          View Transaction on Polygonscan →
                         </a>
                       </div>
                     )}
@@ -546,7 +554,7 @@ export default function Assets() {
                         borderRadius: 6, 
                         overflow: 'hidden', 
                         cursor: 'zoom-in', 
-                        border: '1px solid var(--status-success-line)',
+                        border: '2px solid #059669',
                         position: 'relative',
                         flexShrink: 0,
                         background: '#0F172A'
@@ -562,8 +570,8 @@ export default function Assets() {
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs font-semibold" style={{ color: 'inherit' }}>Minted Asset Thumbnail</div>
-                      <div className="text-xs" style={{ color: 'inherit' }}>Click thumbnail image to open and enlarge on full screen</div>
+                      <div className="text-xs font-semibold" style={{ color: '#065F46' }}>Minted Asset Thumbnail</div>
+                      <div className="text-xs" style={{ color: '#047857' }}>Click thumbnail image to open and enlarge on full screen</div>
                     </div>
                   </div>
                 )}
@@ -671,7 +679,7 @@ export default function Assets() {
       {/* Transfer Modal */}
       {transferModal.open && transferModal.asset && (
         <div className="modal-overlay" onClick={closeTransferModal}>
-          <div className="modal-content card animate-fade-scale" role="dialog" aria-modal="true" aria-label={`Transfer token #${transferModal.asset.tokenId}`} tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="modal-content card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <h3 style={{ marginBottom: 'var(--space-xs)' }}>
               Transfer Token #{transferModal.asset.tokenId} On-Chain
             </h3>
@@ -679,25 +687,25 @@ export default function Assets() {
               Direct ERC-721 transfer executed via MetaMask on Polygon Amoy.
             </p>
 
-            <div className="p-3 mb-3 notice">
+            <div className="card p-3 mb-3" style={{ background: '#0F172A', border: '1px solid #1E293B' }}>
               <div className="text-xs text-tertiary">Asset Details</div>
               <div className="font-semibold text-sm">{transferModal.asset.description}</div>
-              <div className="text-xs text-secondary font-mono" style={{ overflowWrap: 'anywhere' }}>Current owner: {transferModal.asset.ownerName}</div>
+              <div className="text-xs text-secondary font-mono">Current Owner: {transferModal.asset.ownerName}</div>
             </div>
 
             {transferModal.error && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-error" role="alert">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#FEE2E2', color: '#991B1B' }}>
                 <AlertCircle size={16} /> <span>{transferModal.error}</span>
               </div>
             )}
 
             {transferModal.success && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-success" role="status">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#D1FAE5', color: '#065F46' }}>
                 <CheckCircle2 size={16} />
                 <span>
                   Transferred successfully!
                   {transferModal.success.txHash && (
-                    <> <a href={`https://amoy.polygonscan.com/tx/${transferModal.success.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>View on Polygonscan</a></>
+                    <> - <a href={`https://amoy.polygonscan.com/tx/${transferModal.success.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View on Polygonscan</a></>
                   )}
                 </span>
               </div>
@@ -708,7 +716,7 @@ export default function Assets() {
                 <label>Recipient Wallet Address</label>
                 <input 
                   className="input font-mono" 
-                  placeholder="0x..."
+                  placeholder="0x8292040fb8adbe10333a74b2bf79ebfbf3b0e41c"
                   value={transferModal.toAddress}
                   onChange={e => setTransferModal(prev => ({ ...prev, toAddress: e.target.value }))}
                 />
@@ -776,7 +784,7 @@ export default function Assets() {
             <div className="flex items-center gap-sm">
               {previewModal.thumbnailUrl && (
                 <button 
-                  className="btn btn-ghost btn-xs lightbox-btn"
+                  className="btn btn-ghost btn-xs"
                   onClick={() => window.open(previewModal.thumbnailUrl, '_blank')}
                   title="Open high resolution original in new tab"
                 >
@@ -785,7 +793,7 @@ export default function Assets() {
               )}
               {previewModal.txHash && (
                 <button 
-                  className="btn btn-ghost btn-xs lightbox-btn"
+                  className="btn btn-ghost btn-xs text-action font-mono"
                   onClick={() => window.open(`https://amoy.polygonscan.com/tx/${previewModal.txHash}`, '_blank')}
                   title="View Polygon Amoy transaction"
                 >
@@ -796,8 +804,7 @@ export default function Assets() {
                 className="btn-icon btn-ghost" 
                 onClick={() => setPreviewModal(null)} 
                 title="Close (Esc)"
-                aria-label="Close preview"
-                style={{ background: 'rgba(255,255,255,0.12)', color: '#FFFFFF' }}
+                style={{ background: 'rgba(255,255,255,0.08)', borderRadius: '50%', padding: 6 }}
               >
                 <X size={22} />
               </button>

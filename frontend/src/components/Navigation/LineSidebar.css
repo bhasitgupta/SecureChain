@@ -1,0 +1,136 @@
+.line-sidebar {
+  --accent-color: #FF0000;
+  --text-color: #5C7175;
+  --marker-color: #BBD5DA;
+  --marker-length: 20px;
+  --marker-gap: 7px;
+  --tick-scale: 0.5;
+  --max-shift: 4px;
+  --item-gap: 18px;
+  --font-size: 0.88rem;
+  --smoothing: 75ms;
+
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.line-sidebar--markers {
+  padding-left: calc(var(--marker-length) + var(--marker-gap));
+}
+
+.line-sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--item-gap);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Hardware-accelerated and layout-isolated item container */
+.line-sidebar__item {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+  max-width: 100%;
+  contain: layout style;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Controlled pointer hit-area that stays strictly within panel boundaries */
+.line-sidebar__item::before {
+  content: '';
+  position: absolute;
+  inset: -4px -8px;
+  pointer-events: auto;
+}
+
+/* Text label with bounded translation, right padding, and strict containment */
+.line-sidebar__label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: var(--font-size);
+  line-height: 1.25;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--accent-color) calc(var(--effect, 0) * 100%), var(--text-color));
+  transform: translate3d(calc(var(--effect, 0) * var(--max-shift)), 0, 0);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  will-change: transform, color;
+}
+
+.line-sidebar__item[aria-current='true'] .line-sidebar__label {
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.line-sidebar__index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-right: 0.65rem;
+  font-size: 0.82em;
+  opacity: calc(0.55 + var(--effect, 0) * 0.45);
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+/* Strictly contained label text that never wraps or bleeds off-screen */
+.line-sidebar__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  display: block;
+}
+
+/* GPU-accelerated indicator marker */
+.line-sidebar__marker {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--marker-length) - var(--marker-gap));
+  height: 1.5px;
+  width: var(--marker-length);
+  background-color: color-mix(in srgb, var(--accent-color) calc(var(--effect, 0) * 100%), var(--marker-color));
+  transform-origin: left center;
+  transform: translate3d(0, -50%, 0) scaleX(calc(0.7 + var(--effect, 0) * 0.5));
+  will-change: transform, background-color;
+}
+
+.line-sidebar__item[aria-current='true'] .line-sidebar__marker {
+  background-color: var(--accent-color);
+  height: 2px;
+}
+
+/* Static tick between items */
+.line-sidebar--markers .line-sidebar__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--item-gap) / 2);
+  left: calc(-1 * var(--marker-length) - var(--marker-gap));
+  height: 1px;
+  width: calc(var(--marker-length) * var(--tick-scale));
+  background-color: var(--marker-color);
+  opacity: 0.4;
+  transform: translate3d(0, -50%, 0);
+  will-change: transform;
+}
+
+/* Scaled tick on hover proximity */
+.line-sidebar--scale-tick .line-sidebar__item:not(:last-child)::after {
+  transform-origin: left center;
+  transform: translate3d(0, -50%, 0) scaleX(calc(0.7 + var(--effect, 0) * 0.6));
+}

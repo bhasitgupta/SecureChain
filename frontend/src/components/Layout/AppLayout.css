@@ -1,42 +1,80 @@
-/* App shell: fixed sidebar, sticky top bar, scrolling content */
+/* ── App Layout - Light Luxury & Ultra-Responsive ── */
 
 .app-layout {
   display: flex;
   min-height: 100vh;
+  background: 
+    radial-gradient(ellipse 65% 50% at 12% 15%, rgba(223, 241, 241, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 85%, rgba(187, 213, 218, 0.3) 0%, transparent 55%),
+    var(--color-base);
+  position: relative;
+  overflow-x: clip;
   width: 100%;
-  background: var(--color-base);
 }
 
 .app-main {
   flex: 1;
-  min-width: 0;
-  min-height: 100vh;
   margin-left: var(--sidebar-width);
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  min-width: 0;
   transition: margin-left var(--transition-base);
+  background-color: transparent;
+  position: relative;
+  z-index: 1;
 }
 
-.sidebar-collapsed + .app-main { margin-left: var(--sidebar-collapsed); }
+.sidebar-collapsed + .app-main {
+  margin-left: var(--sidebar-collapsed);
+}
 
-.app-content { flex: 1; padding: var(--space-xl); }
+.app-content {
+  flex: 1;
+  overflow-x: clip;
+  padding: var(--space-xl) var(--space-xl);
+  -webkit-overflow-scrolling: touch;
+}
 
 .app-content-inner {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1480px;
   margin: 0 auto;
 }
 
+/* ── Mobile Sidebar Drawer Backdrop ── */
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 95;
-  background: rgba(6, 26, 64, 0.5);
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* ── Tablet & Mobile Breakpoints (1024px & below) ── */
 @media (max-width: 1024px) {
-  .app-main,
-  .sidebar-collapsed + .app-main { margin-left: 0; }
-  .app-content { padding: var(--space-lg) var(--space-md); }
+  .app-main {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
+  .app-content {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+/* ── Mobile Phone Breakpoint (768px & below) ── */
+@media (max-width: 768px) {
+  .app-content {
+    padding: 14px 10px;
+  }
+}
+
+/* ── Ultra-Wide Monitors (1800px & above) ── */
+@media (min-width: 1800px) {
+  .app-content-inner {
+    max-width: 1680px;
+  }
 }

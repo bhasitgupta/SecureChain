@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import { initRealtimeLiveSync } from '../../lib/api';
 import './AppLayout.css';
+
+const ThreeBackground = lazy(() => import('../Common/ThreeBackground'));
 
 export default function AppLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -15,26 +17,27 @@ export default function AppLayout() {
 
   return (
     <div className="app-layout">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
-
+      {/* Quiet network backdrop */}
+      <Suspense fallback={null}><ThreeBackground opacity={0.4} core={false} /></Suspense>
+      
       {/* Mobile Drawer Backdrop */}
       {mobileSidebarOpen && (
-        <div
-          className="sidebar-backdrop"
+        <div 
+          className="sidebar-backdrop" 
           onClick={() => setMobileSidebarOpen(false)}
-          aria-hidden="true"
+          aria-label="Close navigation overlay"
         />
       )}
 
       {/* Sidebar with Desktop Collapse + Mobile Slide Drawer */}
-      <Sidebar
-        mobileOpen={mobileSidebarOpen}
-        onClose={() => setMobileSidebarOpen(false)}
+      <Sidebar 
+        mobileOpen={mobileSidebarOpen} 
+        onClose={() => setMobileSidebarOpen(false)} 
       />
 
       <div className="app-main">
         <TopBar onToggleSidebar={() => setMobileSidebarOpen(prev => !prev)} />
-        <main className="app-content" id="main-content" tabIndex={-1}>
+        <main className="app-content">
           <div className="app-content-inner">
             <Outlet />
           </div>

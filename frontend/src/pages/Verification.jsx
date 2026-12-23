@@ -4,10 +4,10 @@ import { ShieldCheck, FileSearch, Hash, GitBranch, Blocks, CheckCircle, XCircle,
 import './Verification.css';
 
 const STEPS = [
-  { id: 'fetch', label: 'Fetch the stored file', icon: FileSearch, desc: 'Retrieve exact object version from secure storage' },
+  { id: 'fetch', label: 'Fetch MinIO Object', icon: FileSearch, desc: 'Retrieve exact object version from secure storage' },
   { id: 'sha256', label: 'Compute SHA-256', icon: Hash, desc: 'Hash the exact retrieved bytes' },
-  { id: 'merkle', label: 'Check Merkle inclusion', icon: GitBranch, desc: 'Verify hash is included in the Merkle tree' },
-  { id: 'polygon', label: 'Compare the Polygon anchor', icon: Blocks, desc: 'Compare reconstructed root with on-chain anchor' },
+  { id: 'merkle', label: 'Merkle Inclusion', icon: GitBranch, desc: 'Verify hash is included in the Merkle tree' },
+  { id: 'polygon', label: 'Polygon Anchor', icon: Blocks, desc: 'Compare reconstructed root with on-chain anchor' },
 ];
 
 export default function Verification() {
@@ -61,19 +61,18 @@ export default function Verification() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Document Verification</h1>
-        <p>Compare a stored document version with the proof sealed on Polygon Amoy</p>
+        <h1>Verification Center</h1>
+        <p>Independent 4-step cryptographic document verification against Polygon Amoy</p>
       </div>
 
       <div className="grid-2">
         {/* Input */}
         <div className="card">
-          <h3 style={{ marginBottom: 'var(--space-lg)' }}>Document version</h3>
+          <h3 style={{ marginBottom: 'var(--space-lg)' }}>Verify Document Version</h3>
           <div className="flex flex-col gap-md">
             <div className="input-group">
-              <label htmlFor="version-id">Version ID or document ID</label>
+              <label>Version ID or Document UUID</label>
               <input 
-                id="version-id"
                 className="input font-mono" 
                 placeholder="e.g. V1 or UUID"
                 value={versionId} 
@@ -86,12 +85,12 @@ export default function Verification() {
               onClick={runVerification} 
               disabled={running}
             >
-              {running ? <><Loader2 size={16} className="spin" /> Checking</> : <><ShieldCheck size={18} /> Run verification</>}
+              {running ? <><Loader2 size={16} className="spin" /> Cryptographic Checking...</> : <><ShieldCheck size={18} /> Run Verification</>}
             </button>
           </div>
 
           {result && (
-            <div role="status" className={`verify-result verify-result-${result.toLowerCase()}`} style={{ marginTop: 'var(--space-lg)' }}>
+            <div className={`verify-result verify-result-${result.toLowerCase()}`} style={{ marginTop: 'var(--space-lg)' }}>
               {result === 'VALID' ? <CheckCircle size={28} /> : result === 'ERROR' ? <AlertCircle size={28} /> : <XCircle size={28} />}
               <div>
                 <div className="verify-result-title">{result}</div>
@@ -113,7 +112,7 @@ export default function Verification() {
 
         {/* Pipeline */}
         <div className="card">
-          <h3 style={{ marginBottom: 'var(--space-lg)' }}>Verification steps</h3>
+          <h3 style={{ marginBottom: 'var(--space-lg)' }}>Verification Pipeline</h3>
           <div className="verify-pipeline">
             {STEPS.map((s, i) => {
               const isDone = currentStep > i;
