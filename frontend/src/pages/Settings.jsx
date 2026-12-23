@@ -23,7 +23,7 @@ export default function Settings() {
     <div className="page">
       <div className="page-header">
         <h1>System Settings</h1>
-        <p>Live blockchain network parameters and deployed smart contract registry</p>
+        <p>Connected wallet, network details and contract addresses</p>
       </div>
 
       <div className="grid-2">
@@ -46,7 +46,7 @@ export default function Settings() {
                     title="Copy wallet address"
                     style={{ padding: '4px 8px' }}
                   >
-                    {copiedKey === 'wallet' ? <Check size={14} color="#10b981" /> : <Copy size={14} />}
+                    {copiedKey === 'wallet' ? <Check size={14} color="var(--status-success)" /> : <Copy size={14} />}
                   </button>
                 )}
               </div>
@@ -101,9 +101,9 @@ export default function Settings() {
             <table className="table">
               <thead>
                 <tr>
-                  <th style={{ width: '35%' }}>CONTRACT</th>
-                  <th>ADDRESS</th>
-                  <th style={{ textAlign: 'right', width: '130px' }}></th>
+                  <th style={{ width: '35%' }}>Contract</th>
+                  <th>Address</th>
+                  <th style={{ textAlign: 'right', width: '130px' }}><span className="sr-only">Links</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -121,7 +121,7 @@ export default function Settings() {
                           title="Copy contract address"
                           style={{ padding: '3px 6px' }}
                         >
-                          {copiedKey === name ? <Check size={13} color="#10b981" /> : <Copy size={13} />}
+                          {copiedKey === name ? <Check size={13} color="var(--status-success)" /> : <Copy size={13} />}
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { mockAuditEvents } from '../utils/mockData';
 import { formatDate } from '../utils/formatters';
 import { fetchAuditEvents } from '../lib/api';
 import { Search, Filter, ExternalLink, ScrollText } from 'lucide-react';
@@ -16,7 +15,7 @@ function getEventBadge(event) {
 }
 
 export default function Audit() {
-  const [events, setEvents] = useState(mockAuditEvents);
+  const [events, setEvents] = useState([]);
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -66,7 +65,7 @@ export default function Audit() {
     <div className="page">
       <div className="page-header">
         <h1>Audit Trail</h1>
-        <p>Immutable blockchain event history — Polygon Amoy is the cryptographic authority</p>
+        <p>Identity, role, asset and document events recorded for this system</p>
       </div>
 
       <div className="card" style={{ marginBottom: 'var(--space-lg)' }}>
@@ -75,7 +74,8 @@ export default function Audit() {
             <Search size={16} className="search-icon" />
             <input 
               className="input search-input" 
-              placeholder="Search audit trail by event, actor, or target..." 
+              placeholder="Search by event, actor or target" 
+              aria-label="Search audit trail"
               value={search} 
               onChange={e => setSearch(e.target.value)} 
             />
@@ -86,6 +86,7 @@ export default function Audit() {
               <button 
                 key={t} 
                 className={`btn btn-sm ${filter === t ? 'btn-primary' : 'btn-ghost'}`} 
+                aria-pressed={filter === t}
                 onClick={() => setFilter(t)}
               >
                 {t === 'All' ? 'All' : t.replace(/([A-Z])/g, ' $1').trim()}
@@ -137,7 +138,7 @@ export default function Audit() {
           <EmptyState 
             icon={ScrollText} 
             message="No audit events found" 
-            description="All smart contract and state transitions will be streamed here." 
+            description="Try another filter, or clear the search." 
           />
         )}
       </div>
