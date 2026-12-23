@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import ThreeBackground from '../Common/ThreeBackground';
 import { initRealtimeLiveSync } from '../../lib/api';
 import './AppLayout.css';
 
@@ -16,27 +15,26 @@ export default function AppLayout() {
 
   return (
     <div className="app-layout">
-      {/* Persistent 3D Interactive Background & Model */}
-      <ThreeBackground opacity={0.5} />
-      
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+
       {/* Mobile Drawer Backdrop */}
       {mobileSidebarOpen && (
-        <div 
-          className="sidebar-backdrop" 
+        <div
+          className="sidebar-backdrop"
           onClick={() => setMobileSidebarOpen(false)}
-          aria-label="Close navigation overlay"
+          aria-hidden="true"
         />
       )}
 
       {/* Sidebar with Desktop Collapse + Mobile Slide Drawer */}
-      <Sidebar 
-        mobileOpen={mobileSidebarOpen} 
-        onClose={() => setMobileSidebarOpen(false)} 
+      <Sidebar
+        mobileOpen={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
       />
 
       <div className="app-main">
         <TopBar onToggleSidebar={() => setMobileSidebarOpen(prev => !prev)} />
-        <main className="app-content">
+        <main className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-content-inner">
             <Outlet />
           </div>

@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AppLayout from './components/Layout/AppLayout';
 import useLenis from './hooks/useLenis';
 
-// Lazy-loaded pages — loaded on first navigation, never on initial load
+// Lazy-loaded pages: loaded on first navigation, never on initial load
 const Landing    = lazy(() => import('./pages/Landing'));
 const Dashboard  = lazy(() => import('./pages/Dashboard'));
 const Identity   = lazy(() => import('./pages/Identity'));
@@ -24,19 +24,19 @@ function PageLoader() {
       minHeight: 220,
       alignItems: 'center',
       justifyContent: 'center',
-      color: 'var(--text-tertiary)',
-      fontSize: '0.85rem',
+      color: 'var(--text-secondary)',
+      fontSize: '0.9rem',
       gap: 10,
     }}>
       <span style={{
         width: 18, height: 18,
         border: '2px solid var(--color-accent-medium)',
-        borderTopColor: 'var(--color-action)',
+        borderTopColor: 'var(--navy-800)',
         borderRadius: '50%',
         display: 'inline-block',
         animation: 'spin 0.7s linear infinite',
       }} />
-      Loading…
+      Loading
     </div>
   );
 }
@@ -45,8 +45,8 @@ function ProtectedRoute({ children }) {
   const { isConnected, loading } = useAuth();
   if (loading) {
     return (
-      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: 'var(--color-base, #F5F5F5)', color: 'var(--color-text-secondary, #666)' }}>
-        Loading SecureChain...
+      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: 'var(--color-base)', color: 'var(--text-secondary)' }}>
+        Loading SecureChain
       </div>
     );
   }
@@ -63,7 +63,7 @@ function RoleRoute({ roles, children }) {
 }
 
 function AppRoutes() {
-  // Initialize butter-smooth momentum scrolling
+  // Smooth wheel scrolling on the landing page; skipped for reduced motion
   useLenis();
 
   return (
