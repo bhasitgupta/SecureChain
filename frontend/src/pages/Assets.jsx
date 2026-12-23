@@ -5,6 +5,7 @@ import { fetchAssets, getCachedAssets, mintAsset, transferAssetOnChain, compress
 import { CONTRACT_ADDRESSES } from '../utils/constants';
 import { Gem, Plus, Search, ExternalLink, AlertCircle, CheckCircle2, Loader2, Send, Wallet, Copy, Check, RefreshCw, ImageOff, ZoomIn, X, Maximize2 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
+import AssetArt from '../components/Common/AssetArt';
 import './Assets.css';
 
 export default function Assets() {
@@ -415,23 +416,8 @@ export default function Assets() {
                     </div>
                   </div>
                 ) : (
-                  <div 
-                    style={{ 
-                      height: 140, 
-                      marginBottom: 'var(--space-md)', 
-                      borderRadius: 8, 
-                      background: 'linear-gradient(135deg, #0B132B 0%, #1C2541 100%)', 
-                      display: 'flex', 
-                      flexDirection: 'column', 
-                      alignItems: 'center', 
-                      justifyContent: 'center', 
-                      color: '#64748B', 
-                      border: '1px solid #1E293B', 
-                      gap: 8,
-                    }}
-                  >
-                    <Gem size={30} style={{ color: '#0EA5E9', opacity: 0.55 }} />
-                    <span className="text-xs font-mono" style={{ color: '#94A3B8' }}>ERC-721 Token #{asset.tokenId}</span>
+                  <div className="asset-art">
+                    <AssetArt seed={`asset-${asset.tokenId}`} />
                   </div>
                 )}
 

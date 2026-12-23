@@ -279,8 +279,9 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.7;
-  animation: cardBeamSpin 6s linear infinite;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: cardBeamSpin 4s linear infinite paused;
   z-index: 1;
 }
 
@@ -291,7 +292,7 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
 
 .card:hover::after {
   opacity: 1;
-  animation-duration: 4s;
+  animation-play-state: running;
 }
 
 .card-interactive:hover {
@@ -492,7 +493,6 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
 /* ===== PAGE ===== */
 .page {
   padding: var(--space-xl);
-  animation: fadeIn 0.4s ease-out;
   max-width: 1400px;
 }
 
@@ -657,7 +657,8 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
 .page { margin: 0 auto; }
 
 /* The beam border spills past a scrolling box and forces a scrollbar */
-.table-container.card::after { display: none; }
+.table-container.card::after,
+.modal-content.card::after { display: none; }
 
 .table-container.card {
   background: var(--color-base-white);
@@ -690,4 +691,41 @@ h4 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ===== PAGE MOTION ===== */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Sections settle in one after another; dialogs are left alone */
+.page > *:not(.modal-overlay) { animation: riseIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.page > *:nth-child(2) { animation-delay: 0.07s; }
+.page > *:nth-child(3) { animation-delay: 0.14s; }
+.page > *:nth-child(4) { animation-delay: 0.21s; }
+.page > *:nth-child(n + 5) { animation-delay: 0.28s; }
+
+.table tbody tr { animation: riseIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.table tbody tr:nth-child(1) { animation-delay: 0.16s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.21s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.26s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.31s; }
+.table tbody tr:nth-child(n + 5) { animation-delay: 0.36s; }
+
+.page-header h1 { font-size: 2.35rem; font-weight: 800; letter-spacing: -0.035em; }
+
+.btn { transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@keyframes dialogIn {
+  from { transform: translateY(28px) scale(0.97); }
+  to { transform: none; }
+}
+
+.modal-content.animate-fade-scale { animation: dialogIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (max-width: 768px) {
+  .page-header h1 { font-size: 1.85rem; }
 }

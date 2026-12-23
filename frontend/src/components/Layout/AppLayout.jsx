@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import ThreeBackground from '../Common/ThreeBackground';
 import { initRealtimeLiveSync } from '../../lib/api';
 import './AppLayout.css';
+
+const ThreeBackground = lazy(() => import('../Common/ThreeBackground'));
 
 export default function AppLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -16,8 +17,8 @@ export default function AppLayout() {
 
   return (
     <div className="app-layout">
-      {/* Persistent 3D Interactive Background & Model */}
-      <ThreeBackground opacity={0.5} />
+      {/* Quiet network backdrop */}
+      <Suspense fallback={null}><ThreeBackground opacity={0.4} core={false} /></Suspense>
       
       {/* Mobile Drawer Backdrop */}
       {mobileSidebarOpen && (

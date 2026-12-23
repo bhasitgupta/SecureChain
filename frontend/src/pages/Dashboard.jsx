@@ -5,9 +5,10 @@ import { dashboardStats, mockDocuments, mockAuditEvents } from '../utils/mockDat
 import { DOC_STATES } from '../utils/constants';
 import { formatDate, truncateAddress } from '../utils/formatters';
 import { fetchDashboardStats, fetchAuditEvents, fetchDocuments, fetchAssets } from '../lib/api';
-import { Users, Gem, FileText, ShieldCheck, Anchor, ArrowRight, Activity, ScrollText } from 'lucide-react';
+import { Users, Gem, FileText, ShieldCheck, Anchor, ArrowRight, Activity, ScrollText, Upload } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
-import { AnimatedBorder } from '../components/ui/button-border';
+import AssetArt from '../components/Common/AssetArt';
+import CountUp from '../components/Common/CountUp';
 import BorderGlow from '../components/ui/BorderGlow';
 import './Dashboard.css';
 
@@ -28,49 +29,63 @@ export default function Dashboard() {
     pendingProofs: dashboardStats.pendingProofs,
   });
   const [recentEvents, setRecentEvents] = useState(mockAuditEvents);
+  const [assetList, setAssetList] = useState([]);
+  const [assetsReady, setAssetsReady] = useState(false);
   const [docList, setDocList] = useState(mockDocuments);
 
   useEffect(() => {
-    async function loadData() {
+    // Each block loads on its own, so a slow source never holds up the others
+    async function loadStats() {
       try {
         const stats = await fetchDashboardStats();
         if (stats) {
-          setStatsData({
+          setStatsData(prev => ({
             activeIdentities: stats.identitiesCount || 0,
             totalIdentities: stats.identitiesCount || 0,
-            totalAssets: stats.assetsCount || 0,
+            totalAssets: Math.max(prev.totalAssets, stats.assetsCount || 0),
             totalDocuments: stats.documentsCount || 0,
             verifiedDocs: stats.verifiableVersionsCount || 0,
             merkleRoots: stats.batchesCount || 0,
             polygonAnchors: stats.anchoredBatchesCount || 0,
             pendingProofs: Math.max(0, (stats.versionsCount || 0) - (stats.verifiableVersionsCount || 0)),
-          });
+          }));
         }
       } catch {}
+    }
 
+    async function loadEvents() {
       try {
         const events = await fetchAuditEvents({ limit: 5 });
         if (events && events.length > 0) setRecentEvents(events);
       } catch {}
+    }
 
+    async function loadDocs() {
       try {
         const docs = await fetchDocuments();
         if (docs && docs.length > 0) setDocList(docs);
       } catch {}
+    }
 
+    async function loadAssets() {
       try {
         const assets = await fetchAssets();
         if (assets?.length) {
+          setAssetList(assets);
           setStatsData(prev => ({ ...prev, totalAssets: Math.max(prev.totalAssets, assets.length) }));
         }
       } catch {}
+      setAssetsReady(true);
     }
-    loadData();
+
+    loadStats();
+    loadEvents();
+    loadDocs();
+    loadAssets();
   }, []);
 
   const stats = [
     { label: 'Active Identities', value: statsData.activeIdentities, total: statsData.totalIdentities, icon: Users },
-    { label: 'Digital Assets', value: statsData.totalAssets, icon: Gem },
     { label: 'Documents', value: statsData.totalDocuments, icon: FileText },
     { label: 'Verified Proofs', value: statsData.verifiedDocs, total: statsData.totalDocuments, icon: ShieldCheck, accent: true },
   ];
@@ -78,30 +93,54 @@ export default function Dashboard() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Dashboard</h1>
-        <p>Enterprise trust platform overview</p>
+        <div className="flex items-center justify-between gap-md">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Enterprise trust platform overview</p>
+          </div>
+          <div className="flex gap-sm dashboard-actions">
+            <button className="btn btn-secondary" onClick={() => navigate('/verification')}><ShieldCheck size={16} /> Verify a document</button>
+            {role !== 'AUDITOR' && (
+              <button className="btn btn-primary" onClick={() => navigate('/documents')}><Upload size={16} /> Add a document</button>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="grid-4" style={{ marginBottom: 'var(--space-xl)' }}>
+      <div className="dashboard-stats">
+        <button type="button" className="asset-feature" onClick={() => navigate('/assets')}>
+          <span className="asset-feature-copy">
+            <span className="asset-feature-value">
+              {assetsReady || statsData.totalAssets > 0
+                ? <CountUp value={statsData.totalAssets} />
+                : <span className="asset-feature-loading" role="status" aria-label="Loading assets" />}
+            </span>
+            <span className="asset-feature-label">Digital assets <ArrowRight size={16} /></span>
+          </span>
+          <span className="asset-feature-art">
+            {(assetList.length ? assetList : [{ tokenId: 'a' }, { tokenId: 'b' }, { tokenId: 'c' }]).slice(0, 3).map(a => (
+              <AssetArt key={a.tokenId} seed={`asset-${a.tokenId}`} />
+            ))}
+          </span>
+        </button>
         {stats.map((s, i) => (
           <BorderGlow
             key={i}
             borderRadius={16}
             glowRadius={24}
             edgeSensitivity={35}
-            glowColor={i === 3 ? '0 100 50' : '188 33 80'}
+            glowColor={i === 2 ? '0 100 50' : '188 33 80'}
             backgroundColor="linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%)"
-            colors={i === 3 ? ['#FF0000', '#BBD5DA', '#94A3B8'] : ['#BBD5DA', '#94A3B8', '#0F172A']}
+            colors={i === 2 ? ['#FF0000', '#BBD5DA', '#94A3B8'] : ['#BBD5DA', '#94A3B8', '#0F172A']}
           >
             <div className="card card-interactive stat-card" style={{ animationDelay: `${i * 0.08}s`, position: 'relative', height: '100%' }}>
-              <AnimatedBorder radius={16} size={60} duration={4 + i * 0.8} />
               <div className="stat-card-header">
                 <div className={`stat-icon ${s.accent ? 'stat-icon-accent' : ''}`}>
                   <s.icon size={20} />
                 </div>
                 {s.total > 0 && <span className="text-xs text-tertiary">of {s.total}</span>}
               </div>
-              <div className="stat-value">{s.value}</div>
+              <div className="stat-value"><CountUp value={s.value} /></div>
               <div className="stat-label">{s.label}</div>
             </div>
           </BorderGlow>
@@ -126,7 +165,7 @@ export default function Dashboard() {
                       {count > 0 && <span>{count}</span>}
                     </div>
                     <span className="pipeline-label">{state.replace(/_/g, ' ')}</span>
-                    {i < DOC_STATES.length - 1 && <div className="pipeline-line" />}
+                    {i < DOC_STATES.length - 1 && <div className="pipeline-line" style={{ '--i': i }} />}
                   </div>
                 );
               })}
@@ -138,7 +177,6 @@ export default function Dashboard() {
       <div className="dashboard-split">
       {/* Recent Activity */}
       <div className="card" style={{ position: 'relative' }}>
-        <AnimatedBorder radius={16} size={110} duration={10} />
         <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
           <h3>Recent Activity</h3>
           {role !== 'USER' && (
@@ -187,15 +225,15 @@ export default function Dashboard() {
           </div>
           <div className="anchor-stats">
             <div className="anchor-stat">
-              <div className="anchor-stat-value">{statsData.merkleRoots}</div>
+              <div className="anchor-stat-value"><CountUp value={statsData.merkleRoots} /></div>
               <div className="anchor-stat-label">Merkle Roots</div>
             </div>
             <div className="anchor-stat">
-              <div className="anchor-stat-value">{statsData.polygonAnchors}</div>
+              <div className="anchor-stat-value"><CountUp value={statsData.polygonAnchors} /></div>
               <div className="anchor-stat-label">On-Chain TXs</div>
             </div>
             <div className="anchor-stat">
-              <div className="anchor-stat-value">{statsData.pendingProofs}</div>
+              <div className="anchor-stat-value"><CountUp value={statsData.pendingProofs} /></div>
               <div className="anchor-stat-label">Pending Proofs</div>
             </div>
           </div>

@@ -1,7 +1,19 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-export default function ThreeBackground({ opacity = 0.65 }) {
+// Soft round sprite so network nodes do not render as squares
+function dotTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(32, 32, 28, 0, Math.PI * 2);
+  ctx.fill();
+  return new THREE.CanvasTexture(canvas);
+}
+
+export default function ThreeBackground({ opacity = 0.65, core = true }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -47,6 +59,7 @@ export default function ThreeBackground({ opacity = 0.65 }) {
       opacity: 0.28,
     });
     const icosahedron = new THREE.Mesh(icoGeom, icoMat);
+    icosahedron.visible = core;
     scene.add(icosahedron);
 
     // Inner Red Accent Core
@@ -58,6 +71,7 @@ export default function ThreeBackground({ opacity = 0.65 }) {
       opacity: 0.25,
     });
     const innerCore = new THREE.Mesh(innerGeom, innerMat);
+    innerCore.visible = core;
     scene.add(innerCore);
 
     // 3. Floating Network Particle Constellation (Optimized count for screen size & GPU tier)
@@ -80,9 +94,12 @@ export default function ThreeBackground({ opacity = 0.65 }) {
     const particleGeom = new THREE.BufferGeometry();
     particleGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
+    const dotMap = dotTexture();
     const particleMat = new THREE.PointsMaterial({
-      color: 0x1B2B2F,
-      size: isMobile ? 1.8 : 1.6,
+      color: 0x64748B,
+      map: dotMap,
+      depthWrite: false,
+      size: isMobile ? 1.3 : 1.1,
       transparent: true,
       opacity: 0.45,
     });
@@ -283,10 +300,11 @@ export default function ThreeBackground({ opacity = 0.65 }) {
       innerMat.dispose();
       particleGeom.dispose();
       particleMat.dispose();
+      dotMap.dispose();
       lineGeom.dispose();
       lineMat.dispose();
     };
-  }, []);
+  }, [core]);
 
   return (
     <div
