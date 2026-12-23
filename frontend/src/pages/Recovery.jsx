@@ -4,8 +4,6 @@ import { fetchRecoveryProviders, registerRecoveryProviderAPI } from '../lib/api'
 import { formatDate, truncateAddress, getStatusColor } from '../utils/formatters';
 import { KeyRound, Plus, ShieldAlert, CheckCircle, ArrowRight, Info, Loader2, RefreshCw, FileText } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
-import useEscapeKey from '../hooks/useEscapeKey';
-import dialogRef from '../utils/dialogRef';
 import './Recovery.css';
 
 export default function Recovery() {
@@ -71,8 +69,6 @@ export default function Recovery() {
     }
   };
 
-  useEscapeKey(showAdd, () => setShowAdd(false));
-
   return (
     <div className="page">
       <div className="page-header">
@@ -82,7 +78,7 @@ export default function Recovery() {
             <p>ERC-7947-compatible smart account recovery management</p>
           </div>
           <div className="flex items-center gap-sm">
-            <button className="btn btn-secondary" onClick={loadProviders} disabled={loading} title="Refresh providers" aria-label="Refresh providers">
+            <button className="btn btn-secondary" onClick={loadProviders} disabled={loading} title="Refresh providers">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             </button>
             <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
@@ -93,7 +89,16 @@ export default function Recovery() {
       </div>
 
       {notification && (
-        <div className={`p-3 mb-3 text-sm notice ${notification.isErr ? 'notice-error' : 'notice-success'}`} role="status">
+        <div className={`notification-toast ${notification.isErr ? 'notification-error' : 'notification-success'}`} style={{
+          marginBottom: 'var(--space-md)',
+          padding: '12px 16px',
+          borderRadius: 'var(--radius-md)',
+          background: notification.isErr ? '#FEE2E2' : '#DCFCE7',
+          color: notification.isErr ? '#991B1B' : '#166534',
+          border: `1px solid ${notification.isErr ? '#FCA5A5' : '#86EFAC'}`,
+          fontSize: '0.88rem',
+          fontWeight: 500,
+        }}>
           {notification.msg}
         </div>
       )}
@@ -116,7 +121,7 @@ export default function Recovery() {
               title="Retrieve and download confidential documents"
               style={{ display: 'flex', alignItems: 'center', gap: 6 }}
             >
-              <FileText size={14} /> Document files and proofs
+              <FileText size={14} /> Document Files & Proofs →
             </button>
           </div>
         </div>
@@ -186,7 +191,7 @@ export default function Recovery() {
 
       {showAdd && (
         <div className="modal-overlay" onClick={() => setShowAdd(false)}>
-          <div className="modal-content card animate-fade-scale" role="dialog" aria-modal="true" aria-label="Register recovery provider" tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="modal-content card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <h3 style={{ marginBottom: 'var(--space-lg)' }}>Register Recovery Provider</h3>
             <form onSubmit={handleRegister} className="flex flex-col gap-md">
               <div className="input-group">

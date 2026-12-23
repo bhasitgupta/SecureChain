@@ -629,8 +629,8 @@ export default function RBAC() {
       <div className="page-header">
         <div className="flex items-center justify-between" style={{ flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1>Access Control</h1>
-            <p>Assign, change and revoke the role of each wallet</p>
+            <h1>Access Control & Role Administration</h1>
+            <p>Sovereign Smart-Contract RBAC & Multi-Tier Role Governance</p>
           </div>
           <button 
             className="btn btn-secondary" 
@@ -647,22 +647,22 @@ export default function RBAC() {
       {toast && (
         <div className="card" style={{ 
           marginBottom: 'var(--space-md)', 
-          background: toast.isError ? 'var(--status-error-bg)' : 'var(--status-success-bg)', 
-          borderColor: toast.isError ? 'var(--status-error-line)' : 'var(--status-success-line)',
+          background: toast.isError ? 'rgba(254, 242, 242, 0.95)' : 'rgba(238, 242, 255, 0.95)', 
+          borderColor: toast.isError ? '#EF4444' : 'var(--color-accent-medium)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
           padding: '12px 18px'
         }}>
           {toast.isError ? (
-            <XCircle size={18} style={{ color: 'var(--status-error)' }} />
+            <XCircle size={18} style={{ color: '#EF4444' }} />
           ) : (
             <CheckCircle2 size={18} style={{ color: 'var(--status-success)' }} />
           )}
           <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>
             {toast.message}
             {toast.txHash && (
-              <> <a href={`https://amoy.polygonscan.com/tx/${toast.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'var(--color-action)' }}>View on Polygonscan</a></>
+              <> — <a href={`https://amoy.polygonscan.com/tx/${toast.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'var(--color-action)' }}>View on Polygonscan</a></>
             )}
           </span>
         </div>
@@ -673,7 +673,7 @@ export default function RBAC() {
         {Object.entries(roleCounts).map(([r, count]) => (
           <div key={r} className="card card-interactive">
             <div className="flex items-center gap-sm" style={{ marginBottom: 'var(--space-sm)' }}>
-              <Shield size={18} style={{ color: 'var(--text-tertiary)' }} />
+              <Shield size={18} style={{ color: r === 'ADMIN' ? 'var(--color-action)' : 'var(--color-accent-medium)' }} />
               <span className={`badge role-${r.toLowerCase()}`}>{r}</span>
             </div>
             <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>{count}</div>
@@ -689,7 +689,7 @@ export default function RBAC() {
             <Clock size={18} style={{ color: 'var(--color-action)' }} />
             <h3 style={{ margin: 0 }}>Pending Role Approval Requests</h3>
           </div>
-          <span className={`badge ${pendingRequests.length > 0 ? 'badge-warning' : 'badge-neutral'}`}>{pendingRequests.length} pending</span>
+          <span className="badge badge-warning">{pendingRequests.length} Pending</span>
         </div>
 
         {pendingRequests.length === 0 ? (
@@ -720,12 +720,14 @@ export default function RBAC() {
                         <button 
                           className="btn btn-sm btn-primary"
                           onClick={() => handleApprove(req.id, req.address, req.requestedRole)}
+                          style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#10B981', borderColor: '#10B981' }}
                         >
                           <CheckCircle2 size={14} /> Approve
                         </button>
                         <button 
-                          className="btn btn-sm btn-danger"
+                          className="btn btn-sm btn-ghost"
                           onClick={() => handleDecline(req.id, req.address)}
+                          style={{ padding: '6px 12px', fontSize: '0.8rem', color: '#EF4444' }}
                         >
                           <XCircle size={14} /> Decline
                         </button>
@@ -754,14 +756,12 @@ export default function RBAC() {
             className="input font-mono" 
             placeholder="Wallet address (0x...)" 
             value={newAddress} 
-            aria-label="Wallet address"
             onChange={e => setNewAddress(e.target.value)}
             style={{ flex: 2, minWidth: '260px' }}
           />
           <select 
             className="input" 
             value={newRole} 
-            aria-label="Role to assign"
             onChange={e => setNewRole(e.target.value)}
             style={{ flex: 1, minWidth: '140px' }}
           >
@@ -803,9 +803,9 @@ export default function RBAC() {
                   </td>
                   <td>
                     {confirmedRoles[addr.toLowerCase()]?.isContract ? (
-                      <span className="badge badge-success" title="Verified directly on Polygon Amoy IdentityAndAccessManager smart contract">On-chain</span>
+                      <span className="badge badge-success" title="Verified directly on Polygon Amoy IdentityAndAccessManager smart contract">✔ On-Chain</span>
                     ) : (
-                      <span className="badge badge-warning" title="Saved locally in cache/registry">Cache only</span>
+                      <span className="badge badge-warning" title="Saved locally in cache/registry">⚠ Cache Only</span>
                     )}
                   </td>
                   <td style={{ textAlign: 'right' }}>
@@ -813,9 +813,8 @@ export default function RBAC() {
                       <select 
                         className="input" 
                         value={assignedR}
-                        aria-label={`Role for ${addr}`}
                         onChange={e => handleRoleChange(addr, e.target.value)}
-                        style={{ width: 'auto', minHeight: 34, padding: '4px 10px' }}
+                        style={{ padding: '4px 10px', fontSize: '0.8rem', width: 'auto', display: 'inline-block' }}
                       >
                         <option value="ADMIN">ADMIN</option>
                         <option value="MANAGER">MANAGER</option>
@@ -823,9 +822,10 @@ export default function RBAC() {
                         <option value="USER">USER</option>
                       </select>
                       <button 
-                        className="btn btn-danger btn-sm" 
+                        className="btn btn-ghost btn-xs" 
                         title="Revoke role from this address"
                         onClick={() => handleRevokeRole(addr, assignedR)}
+                        style={{ color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '4px 8px' }}
                       >
                         <UserX size={13} /> Revoke
                       </button>
@@ -858,8 +858,8 @@ export default function RBAC() {
                   <td style={{ fontWeight: 500 }}>{p.action}</td>
                   {['ADMIN', 'MANAGER', 'AUDITOR', 'USER'].map(r => (
                     <td key={r} style={{ textAlign: 'center' }}>
-                      {p[r] === true ? <UserCheck size={16} style={{ color: 'var(--status-success)', display: 'inline-block' }} role="img" aria-label="Allowed" /> :
-                       p[r] === false ? <UserX size={16} style={{ color: 'var(--color-slate-400)', display: 'inline-block' }} role="img" aria-label="Not allowed" /> :
+                      {p[r] === true ? <UserCheck size={16} style={{ color: 'var(--status-success)' }} /> :
+                       p[r] === false ? <UserX size={16} style={{ color: 'var(--text-tertiary)', opacity: 0.4 }} /> :
                        <span className="badge badge-warning">{p[r]}</span>}
                     </td>
                   ))}

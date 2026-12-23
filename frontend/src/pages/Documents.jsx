@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import useEscapeKey from '../hooks/useEscapeKey';
-import dialogRef from '../utils/dialogRef';
+import { mockDocuments, mockVersions } from '../utils/mockData';
 import { formatDate, truncateHash, getStatusColor } from '../utils/formatters';
 import { 
   fetchDocuments, 
@@ -35,7 +34,7 @@ export default function Documents() {
   const userRole = role || 'USER';
   const isAuditor = userRole === 'AUDITOR';
 
-  const [documents, setDocuments] = useState([]);
+  const [documents, setDocuments] = useState(mockDocuments);
   const [search, setSearch] = useState('');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
@@ -193,9 +192,6 @@ export default function Documents() {
     (d.documentId || '').toLowerCase().includes(search.toLowerCase())
   );
 
-  useEscapeKey(showUpload, () => setShowUpload(false));
-  useEscapeKey(!!selectedDoc && !showUpload, () => setSelectedDoc(null));
-
   return (
     <div className="page">
       <div className="page-header">
@@ -216,13 +212,12 @@ export default function Documents() {
         </div>
       </div>
 
-      <div style={{ marginBottom: 'var(--space-md)', maxWidth: 480 }}>
+      <div className="card" style={{ marginBottom: 'var(--space-lg)', padding: 'var(--space-md)' }}>
         <div className="search-input-wrap">
           <Search size={16} className="search-icon" />
           <input 
             className="input search-input" 
-            placeholder="Search documents" 
-            aria-label="Search documents"
+            placeholder="Search documents..." 
             value={search} 
             onChange={e => setSearch(e.target.value)} 
           />
@@ -247,10 +242,10 @@ export default function Documents() {
           <tbody>
             {filtered.map(doc => (
               <tr key={doc.documentId} style={{ cursor: 'pointer' }} onClick={() => handleDocClick(doc)}>
-                <td className="font-mono text-sm" style={{ color: 'var(--color-link)', fontWeight: 600 }}>{doc.documentId || '-'}</td>
+                <td className="font-mono text-sm" style={{ color: 'var(--color-action)', fontWeight: 600 }}>{doc.documentId || '—'}</td>
                 <td style={{ fontWeight: 500 }}>{doc.title || doc.fileName || 'Untitled Document'}</td>
                 <td><span className="badge badge-info">V{doc.latestVersion || 1}</span></td>
-                <td className="font-mono text-xs">{doc.hash ? truncateHash(doc.hash) : '-'}</td>
+                <td className="font-mono text-xs">{truncateHash(doc.hash || '—')}</td>
                 <td className="font-mono text-xs">
                   {doc.txHash && typeof doc.txHash === 'string' && doc.txHash.length === 66 && doc.txHash.startsWith('0x') ? (
                     <a 
@@ -264,7 +259,7 @@ export default function Documents() {
                       {doc.txHash.slice(0, 8)}... <ExternalLink size={10} />
                     </a>
                   ) : (
-                    <span className="text-tertiary font-mono">-</span>
+                    <span className="text-tertiary font-mono">—</span>
                   )}
                 </td>
                 <td><span className={`badge badge-${getStatusColor(doc.status || 'ANCHORED')}`}>{doc.status || 'ANCHORED'}</span></td>
@@ -297,19 +292,19 @@ export default function Documents() {
       {/* Upload Modal */}
       {showUpload && (
         <div className="modal-overlay" onClick={() => setShowUpload(false)}>
-          <div className="modal-content card animate-fade-scale" role="dialog" aria-modal="true" aria-label="Upload document" tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="modal-content card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
               <h3>Upload Confidential Document</h3>
-              <button className="btn-icon btn-ghost" onClick={() => setShowUpload(false)} aria-label="Close"><X size={18} /></button>
+              <button className="btn-icon btn-ghost" onClick={() => setShowUpload(false)}><X size={18} /></button>
             </div>
 
             {uploadError && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-error" role="alert">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#FEE2E2', color: '#991B1B' }}>
                 <AlertCircle size={16} /> {uploadError}
               </div>
             )}
             {uploadSuccess && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-success" role="status">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#D1FAE5', color: '#065F46' }}>
                 <CheckCircle2 size={16} /> {uploadSuccess}
               </div>
             )}
@@ -339,18 +334,18 @@ export default function Documents() {
               onClick={() => fileInputRef.current?.click()}
               style={{ cursor: 'pointer' }}
             >
-              <Upload size={32} style={{ color: 'var(--color-link)', margin: '0 auto var(--space-md)' }} />
+              <Upload size={32} style={{ color: 'var(--color-accent-medium)', marginBottom: 'var(--space-md)' }} />
               <p style={{ fontWeight: 500, marginBottom: 4 }}>
                 {selectedFile ? selectedFile.name : 'Drop file here or click to browse'}
               </p>
               <p className="text-sm text-tertiary">
-                {selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB` : 'The file is not written to the blockchain. Only its fingerprint is.'}
+                {selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB` : 'Zero bytes on-chain • MinIO Storage • Streaming SHA-256'}
               </p>
             </div>
 
             <div className="upload-info">
               <div className="flex items-center gap-sm"><Hash size={14} /><span>SHA-256 computed on upload</span></div>
-              <div className="flex items-center gap-sm"><Clock size={14} /><span>Fingerprint is combined into a Merkle root, then sealed on Polygon</span></div>
+              <div className="flex items-center gap-sm"><Clock size={14} /><span>Async: OCR → Merkle → Polygon</span></div>
             </div>
 
             <button 
@@ -368,13 +363,13 @@ export default function Documents() {
       {/* Document Detail Panel */}
       {selectedDoc && (
         <div className="modal-overlay" onClick={() => setSelectedDoc(null)}>
-          <div className="doc-detail-panel card animate-fade-scale" role="dialog" aria-modal="true" aria-label={selectedDoc.title} tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="doc-detail-panel card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
               <div>
                 <span className="font-mono text-action" style={{ fontWeight: 600 }}>{selectedDoc.documentId}</span>
                 <h3>{selectedDoc.title}</h3>
               </div>
-              <button className="btn-icon btn-ghost" onClick={() => setSelectedDoc(null)} aria-label="Close"><X size={18} /></button>
+              <button className="btn-icon btn-ghost" onClick={() => setSelectedDoc(null)}><X size={18} /></button>
             </div>
 
             <div className="grid-2" style={{ marginBottom: 'var(--space-lg)' }}>
@@ -389,7 +384,7 @@ export default function Documents() {
                 <h4 style={{ margin: 0 }}>Version Timeline</h4>
                 {revisionLoading && (
                   <div className="text-xs text-action font-mono" style={{ marginTop: 2 }}>
-                    {revisionProgress || 'Anchoring to Polygon Amoy...'}
+                    ⏳ {revisionProgress || 'Anchoring to Polygon Amoy...'}
                   </div>
                 )}
               </div>
@@ -419,7 +414,7 @@ export default function Documents() {
             </div>
 
             <div className="version-timeline">
-              {(selectedDoc.versions || []).map((v, i) => (
+              {(selectedDoc.versions && selectedDoc.versions.length > 0 ? selectedDoc.versions : mockVersions).map((v, i) => (
                 <div key={v.version_id || v.versionId || i} className="version-item">
                   <div className="version-dot-line">
                     <div className={`version-dot ${i === 0 ? 'version-dot-latest' : ''}`} />
@@ -443,7 +438,7 @@ export default function Documents() {
                       <span className="font-mono">SHA-256: {v.sha256 || v.hash}</span>
                     </div>
                     <div className="text-xs text-secondary">
-                      Merkle Root: <span className="font-mono">{v.merkleRoot ? truncateHash(v.merkleRoot) : 'not recorded'}</span>, batch <span className="font-mono">{v.batch_id || 'Active'}</span>
+                      Merkle Root: <span className="font-mono">{truncateHash(v.merkleRoot || '0x6e2a9b...')}</span> • Batch: <span className="font-mono">{v.batch_id || 'Active'}</span>
                     </div>
                     {(v.txHash || selectedDoc.txHash) && typeof (v.txHash || selectedDoc.txHash) === 'string' && (v.txHash || selectedDoc.txHash).length === 66 && (
                       <div className="text-xs" style={{ marginTop: 4 }}>
@@ -470,7 +465,9 @@ export default function Documents() {
               style={{ 
                 marginTop: 'var(--space-lg)', 
                 padding: 'var(--space-md)', 
-                background: 'var(--color-slate-50)', 
+                background: '#0B132B', 
+                border: '1px solid #1E293B', 
+                borderRadius: 8,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -479,9 +476,10 @@ export default function Documents() {
               }}
             >
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{selectedDoc.title}</div>
+                <div className="text-xs text-tertiary">CONFIDENTIAL ASSET DOCUMENT</div>
+                <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#F8FAFC' }}>{selectedDoc.title}</div>
                 <div className="text-xs text-secondary font-mono">
-                  {selectedDoc.fileName || `${selectedDoc.title}.pdf`}, SHA-256 {truncateHash(selectedDoc.hash)}
+                  {selectedDoc.fileName || `${selectedDoc.title}.pdf`} • SHA-256: {truncateHash(selectedDoc.hash)}
                 </div>
               </div>
 

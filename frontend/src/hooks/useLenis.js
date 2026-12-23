@@ -23,7 +23,6 @@ export default function useLenis() {
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      anchors: { offset: -88 },
       wheelMultiplier: 1.0,
       touchMultiplier: 2,
     });

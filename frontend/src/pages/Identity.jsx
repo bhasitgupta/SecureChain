@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import useEscapeKey from '../hooks/useEscapeKey';
-import dialogRef from '../utils/dialogRef';
 import { formatDate, truncateAddress, getStatusColor } from '../utils/formatters';
 import { fetchIdentities, registerIdentity } from '../lib/api';
 import { getRoleForWallet } from '../utils/roleRegistry';
@@ -10,6 +8,7 @@ import {
   Loader2, X, RefreshCw, ExternalLink, Copy, Check, ShieldCheck, Wallet 
 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
+import './Identity.css';
 
 export default function Identity() {
   const { wallet, isConnected } = useAuth();
@@ -128,8 +127,6 @@ export default function Identity() {
     (i.address || '').toLowerCase().includes(search.toLowerCase())
   );
 
-  useEscapeKey(showModal, () => setShowModal(false));
-
   return (
     <div className="page">
       <div className="page-header">
@@ -162,8 +159,7 @@ export default function Identity() {
               <Search size={16} className="search-icon" />
               <input 
                 className="input search-input" 
-                placeholder="Search by role, DID or wallet" 
-                aria-label="Search identities"
+                placeholder="Search by role, DID, or wallet..." 
                 value={search} 
                 onChange={e => setSearch(e.target.value)} 
               />
@@ -211,7 +207,7 @@ export default function Identity() {
                         title="Copy DID string"
                         style={{ padding: '2px', height: '24px', width: '24px' }}
                       >
-                        {copiedDid === id.did ? <Check size={13} style={{ color: 'var(--status-success)' }} /> : <Copy size={13} />}
+                        {copiedDid === id.did ? <Check size={13} style={{ color: '#10B981' }} /> : <Copy size={13} />}
                       </button>
                     </div>
                   </td>
@@ -273,24 +269,24 @@ export default function Identity() {
 
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-content card animate-fade-scale" role="dialog" aria-modal="true" aria-label="Register identity" tabIndex={-1} ref={dialogRef} onClick={e => e.stopPropagation()}>
+          <div className="modal-content card animate-fade-scale" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
               <h3>Register Enterprise Identity</h3>
-              <button className="btn-icon btn-ghost" onClick={() => setShowModal(false)} aria-label="Close"><X size={18} /></button>
+              <button className="btn-icon btn-ghost" onClick={() => setShowModal(false)}><X size={18} /></button>
             </div>
 
             {errorMsg && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-error" role="alert">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#FEE2E2', color: '#991B1B' }}>
                 <AlertCircle size={16} /> {errorMsg}
               </div>
             )}
             {successMsg && (
-              <div className="flex items-center gap-sm p-3 text-sm mb-3 notice notice-success" role="status">
+              <div className="flex items-center gap-sm p-3 rounded text-sm mb-3" style={{ background: '#D1FAE5', color: '#065F46' }}>
                 <CheckCircle2 size={16} />
                 <span>
                   Registered on-chain! DID: {truncateAddress(successMsg.did)}
                   {successMsg.txHash && (
-                    <> <a href={`https://amoy.polygonscan.com/tx/${successMsg.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'inherit', fontWeight: 600 }}>View Tx on Polygonscan</a></>
+                    <> — <a href={`https://amoy.polygonscan.com/tx/${successMsg.txHash}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: '#065F46', fontWeight: 600 }}>View Tx on Polygonscan</a></>
                   )}
                 </span>
               </div>

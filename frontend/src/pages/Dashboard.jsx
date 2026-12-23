@@ -1,37 +1,27 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { DOC_STATES, NETWORK } from '../utils/constants';
-import { formatDate, truncateAddress, truncateHash } from '../utils/formatters';
+import { dashboardStats, mockDocuments, mockAuditEvents } from '../utils/mockData';
+import { DOC_STATES } from '../utils/constants';
+import { formatDate, getStatusColor } from '../utils/formatters';
 import { fetchDashboardStats, fetchAuditEvents, fetchDocuments } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import { ExternalLink, ScrollText } from 'lucide-react';
+import { Users, Gem, FileText, ShieldCheck, TrendingUp, Anchor, ArrowRight, Activity, ScrollText } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
+import { AnimatedBorder } from '../components/ui/button-border';
+import BorderGlow from '../components/ui/BorderGlow';
 import './Dashboard.css';
 
-const EMPTY_STATS = {
-  identities: 0, assets: 0, documents: 0, verifiedDocs: 0, merkleRoots: 0, anchors: 0, pendingProofs: 0,
-};
-
-const STATE_LABELS = {
-  UPLOADING: 'Uploading',
-  DURABLY_STORED: 'Stored',
-  HASHED: 'Hashed',
-  OCR_PROCESSING: 'Text extraction',
-  PROOF_READY: 'Proof ready',
-  MERKLE_BATCHED: 'Batched',
-  ANCHOR_PENDING: 'Anchor pending',
-  ANCHORED: 'Anchored',
-  VERIFIABLE: 'Verifiable',
-};
-
-const isTxHash = (hash) => typeof hash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(hash);
-const shorten = (value) => (typeof value === 'string' && /^0x[0-9a-fA-F]{40}$/.test(value) ? truncateAddress(value) : value);
-
 export default function Dashboard() {
-  const { role } = useAuth();
-  const [statsData, setStatsData] = useState(EMPTY_STATS);
-  const [recentEvents, setRecentEvents] = useState([]);
-  const [docList, setDocList] = useState([]);
+  const [statsData, setStatsData] = useState({
+    activeIdentities: dashboardStats.activeIdentities,
+    totalIdentities: dashboardStats.totalIdentities,
+    totalAssets: dashboardStats.totalAssets,
+    totalDocuments: dashboardStats.totalDocuments,
+    verifiedDocs: dashboardStats.verifiedDocs,
+    merkleRoots: dashboardStats.merkleRoots,
+    polygonAnchors: dashboardStats.polygonAnchors,
+    pendingProofs: dashboardStats.pendingProofs,
+  });
+  const [recentEvents, setRecentEvents] = useState(mockAuditEvents);
+  const [docList, setDocList] = useState(mockDocuments);
 
   useEffect(() => {
     async function loadData() {
@@ -39,120 +29,142 @@ export default function Dashboard() {
         const stats = await fetchDashboardStats();
         if (stats) {
           setStatsData({
-            identities: stats.identitiesCount || 0,
-            assets: stats.assetsCount || 0,
-            documents: stats.documentsCount || 0,
+            activeIdentities: stats.identitiesCount || 0,
+            totalIdentities: stats.identitiesCount || 0,
+            totalAssets: stats.assetsCount || 0,
+            totalDocuments: stats.documentsCount || 0,
             verifiedDocs: stats.verifiableVersionsCount || 0,
             merkleRoots: stats.batchesCount || 0,
-            anchors: stats.anchoredBatchesCount || 0,
+            polygonAnchors: stats.anchoredBatchesCount || 0,
             pendingProofs: Math.max(0, (stats.versionsCount || 0) - (stats.verifiableVersionsCount || 0)),
           });
         }
-      } catch { /* keep zeros when stats are unavailable */ }
+      } catch {}
 
       try {
         const events = await fetchAuditEvents({ limit: 5 });
         if (events && events.length > 0) setRecentEvents(events);
-      } catch { /* keep the empty state */ }
+      } catch {}
 
       try {
         const docs = await fetchDocuments();
         if (docs && docs.length > 0) setDocList(docs);
-      } catch { /* keep the empty state */ }
+      } catch {}
     }
     loadData();
   }, []);
 
   const stats = [
-    { label: 'Registered identities', value: statsData.identities },
-    { label: 'Digital assets', value: statsData.assets },
-    { label: 'Documents', value: statsData.documents },
-    { label: 'Verifiable versions', value: statsData.verifiedDocs },
+    { label: 'Active Identities', value: statsData.activeIdentities, total: statsData.totalIdentities, icon: Users, color: 'var(--status-info)' },
+    { label: 'Digital Assets', value: statsData.totalAssets, icon: Gem, color: 'var(--status-pending)' },
+    { label: 'Documents', value: statsData.totalDocuments, icon: FileText, color: 'var(--status-success)' },
+    { label: 'Verified Proofs', value: statsData.verifiedDocs, total: statsData.totalDocuments, icon: ShieldCheck, color: 'var(--color-action)' },
   ];
-
-  const anchors = [
-    { label: 'Merkle roots', value: statsData.merkleRoots },
-    { label: 'Anchored batches', value: statsData.anchors },
-    { label: 'Pending proofs', value: statsData.pendingProofs },
-  ];
-
-  const recentTransactions = recentEvents.filter(e => isTxHash(e.tx_hash)).slice(0, 3);
-  const explorer = NETWORK.blockExplorer.replace(/\/$/, '');
-  const canSeeAudit = role && role !== 'USER';
 
   return (
     <div className="page">
       <div className="page-header">
         <h1>Dashboard</h1>
-        <p>Identities, assets and document proofs at a glance</p>
+        <p>Enterprise trust platform overview</p>
       </div>
 
-      <dl className="stat-strip">
-        {stats.map(s => (
-          <div key={s.label} className="stat">
-            <dt>{s.label}</dt>
-            <dd>{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="dashboard-split">
-        <section className="card">
-          <h2 className="card-title">Document pipeline</h2>
-          <ol className="pipeline">
-            {DOC_STATES.map(state => {
-              const count = docList.filter(d => (d.status || d.state) === state).length;
-              return (
-                <li key={state} className={count > 0 ? 'pipeline-active' : ''}>
-                  <span className="pipeline-count">{count}</span>
-                  <span className="pipeline-label">{STATE_LABELS[state] || state}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <section className="card">
-          <h2 className="card-title">Blockchain anchors</h2>
-          <dl className="anchor-stats">
-            {anchors.map(a => (
-              <div key={a.label}>
-                <dt>{a.label}</dt>
-                <dd>{a.value}</dd>
+      <div className="grid-4" style={{ marginBottom: 'var(--space-xl)' }}>
+        {stats.map((s, i) => (
+          <BorderGlow
+            key={i}
+            borderRadius={16}
+            glowRadius={24}
+            edgeSensitivity={35}
+            glowColor={i === 3 ? '0 100 50' : '188 33 80'}
+            backgroundColor="linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%)"
+            colors={i === 3 ? ['#FF0000', '#BBD5DA', '#94A3B8'] : ['#BBD5DA', '#94A3B8', '#0F172A']}
+          >
+            <div className="card card-interactive stat-card" style={{ animationDelay: `${i * 0.08}s`, position: 'relative', height: '100%' }}>
+              <AnimatedBorder radius={16} size={60} duration={4 + i * 0.8} />
+              <div className="stat-card-header">
+                <div className="stat-icon" style={{ background: `${s.color}15`, color: s.color }}>
+                  <s.icon size={20} />
+                </div>
+                {s.total > 0 && <span className="text-xs text-tertiary">of {s.total}</span>}
               </div>
-            ))}
-          </dl>
-          {recentTransactions.length > 0 && (
-            <>
-              <h3 className="anchor-subtitle">Latest transactions</h3>
-              <ul className="anchor-list">
-                {recentTransactions.map((e, i) => (
-                  <li key={e.id || i}>
-                    <a href={`${explorer}/tx/${e.tx_hash}`} target="_blank" rel="noreferrer" className="font-mono text-action">
-                      {truncateHash(e.tx_hash)} <ExternalLink size={13} aria-hidden="true" />
-                    </a>
-                    <span className="text-secondary">{e.block_number ? `Block ${e.block_number}` : 'Block not recorded'}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+              <div className="stat-value">{s.value}</div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          </BorderGlow>
+        ))}
       </div>
 
-      <section>
-        <div className="dashboard-section-head">
-          <h2 className="card-title">Recent activity</h2>
-          {canSeeAudit && <Link className="btn btn-secondary btn-sm" to="/audit">View audit trail</Link>}
+      <div className="grid-2" style={{ marginBottom: 'var(--space-xl)' }}>
+        {/* Document Pipeline */}
+        <div className="card dashboard-static-card" style={{ position: 'relative' }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-md)' }}>
+            <h3>Document Pipeline</h3>
+            <Activity size={18} className="text-tertiary" />
+          </div>
+          <div className="pipeline-card-inner">
+            <div className="pipeline">
+              {DOC_STATES.map((state, i) => {
+                const count = docList.filter(d => (d.status || d.state) === state).length;
+                const isActive = count > 0;
+                return (
+                  <div key={state} className="pipeline-step">
+                    <div className={`pipeline-dot ${isActive ? 'pipeline-dot-active' : ''}`}>
+                      {count > 0 && <span>{count}</span>}
+                    </div>
+                    <span className="pipeline-label">{state.replace(/_/g, ' ')}</span>
+                    {i < DOC_STATES.length - 1 && <div className="pipeline-line" />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Blockchain Stats */}
+        <div className="card dashboard-static-card" style={{ position: 'relative' }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-md)' }}>
+            <h3>Blockchain Anchors</h3>
+            <Anchor size={18} className="text-tertiary" />
+          </div>
+          <div className="anchor-stats">
+            <div className="anchor-stat">
+              <div className="anchor-stat-value">{statsData.merkleRoots}</div>
+              <div className="anchor-stat-label">Merkle Roots</div>
+            </div>
+            <div className="anchor-stat">
+              <div className="anchor-stat-value">{statsData.polygonAnchors}</div>
+              <div className="anchor-stat-label">On-Chain TXs</div>
+            </div>
+            <div className="anchor-stat">
+              <div className="anchor-stat-value">{statsData.pendingProofs}</div>
+              <div className="anchor-stat-label">Pending Proofs</div>
+            </div>
+          </div>
+          <div className="chain-visual-container">
+            <div className="chain-visual">
+              {[1,2,3,4,5].map(i => (
+                <div key={i} className="chain-block" style={{ animationDelay: `${i * 0.15}s` }}>
+                  <span>B-{58234000 + i * 1000}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Activity */}
+      <div className="card" style={{ position: 'relative' }}>
+        <AnimatedBorder radius={16} size={110} duration={10} />
+        <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-lg)' }}>
+          <h3>Recent Activity</h3>
+          <button className="btn btn-ghost btn-sm">View All <ArrowRight size={14} /></button>
         </div>
         {recentEvents.length === 0 ? (
-          <div className="card">
-            <EmptyState
-              icon={ScrollText}
-              message="No activity recorded"
-              description="Registrations, role changes and anchored documents will be listed here."
-            />
-          </div>
+          <EmptyState
+            icon={ScrollText}
+            message="No activity recorded"
+            description="System activity and blockchain transactions will appear here."
+          />
         ) : (
           <div className="table-container">
             <table className="table">
@@ -166,23 +178,20 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {recentEvents.slice(0, 5).map((e, idx) => {
-                  const name = e.event || e.event_name || 'Event';
-                  return (
-                    <tr key={e.id || idx}>
-                      <td><span className={`badge badge-${getEventColor(name)}`}>{name.replace(/([a-z])([A-Z])/g, '$1 $2')}</span></td>
-                      <td className="font-mono text-sm">{shorten(e.actor || (e.decoded && e.decoded.account)) || 'System'}</td>
-                      <td className="text-sm">{shorten(e.target || (e.decoded && e.decoded.target) || e.contract_addr) || '-'}</td>
-                      <td className="font-mono text-sm">{e.block || e.block_number || '-'}</td>
-                      <td className="text-sm text-secondary">{formatDate(e.timestamp || e.created_at)}</td>
-                    </tr>
-                  );
-                })}
+                {recentEvents.slice(0, 5).map((e, idx) => (
+                  <tr key={e.id || idx}>
+                    <td><span className={`badge badge-${getEventColor(e.event || e.event_name || '')}`}>{e.event || e.event_name}</span></td>
+                    <td className="font-mono text-sm">{e.actor || (e.decoded && e.decoded.account) || 'System'}</td>
+                    <td className="text-sm">{e.target || e.contract_addr || '—'}</td>
+                    <td className="font-mono text-sm">{e.block || e.block_number || 'Live'}</td>
+                    <td className="text-sm text-secondary">{formatDate(e.timestamp || e.created_at)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         )}
-      </section>
+      </div>
     </div>
   );
 }
@@ -190,5 +199,7 @@ export default function Dashboard() {
 function getEventColor(event) {
   if (event.includes('Mint') || event.includes('Register')) return 'success';
   if (event.includes('Suspend') || event.includes('Revok')) return 'error';
-  return 'info';
+  if (event.includes('Anchor') || event.includes('Document')) return 'action';
+  if (event.includes('Transfer') || event.includes('Allocat')) return 'info';
+  return 'pending';
 }

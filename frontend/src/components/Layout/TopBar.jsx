@@ -7,8 +7,6 @@ import {
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { fetchAuditEvents } from '../../lib/api';
-import useEscapeKey from '../../hooks/useEscapeKey';
-import TextSizeControl from '../Common/TextSizeControl';
 import './TopBar.css';
 import { useState, useRef, useEffect, useCallback } from 'react';
 
@@ -53,7 +51,7 @@ function transformEventToNotification(evt, readIds) {
   if (name === 'MerkleRootAnchored' || name === 'DocumentAnchored') {
     title = 'Document Merkle Root Anchored';
     const targetName = d.target || d.title || 'Document Proof';
-    desc = `${targetName} committed to Polygon Amoy${evt.block_number ? `, block ${evt.block_number}` : ''}`;
+    desc = `${targetName} committed to Polygon Amoy${evt.block_number ? ` • Block #${evt.block_number}` : ''}`;
     icon = Database;
   } else if (name === 'RoleGranted') {
     const roleName = d.role || 'ROLE';
@@ -183,11 +181,6 @@ export default function TopBar({ onToggleSidebar }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEscapeKey(showNotifications || showMenu, () => {
-    setShowNotifications(false);
-    setShowMenu(false);
-  });
-
   const markAllRead = () => {
     const set = getReadNotificationIds();
     notifications.forEach(n => set.add(n.id));
@@ -216,13 +209,13 @@ export default function TopBar({ onToggleSidebar }) {
           </button>
         )}
         <div className="topbar-context">
+          <span className="context-prefix">SecureChain</span>
+          <span className="context-sep">/</span>
           <span className="context-page">{pageTitle}</span>
         </div>
       </div>
 
       <div className="topbar-right">
-        <div className="topbar-text-size"><TextSizeControl /></div>
-
         {/* Verified Role Badge (Locked to Connected Wallet) */}
         <div className="topbar-role-badge-static" title={`Verified role for ${wallet || 'wallet'}: ${role || 'USER'}`}>
           <ShieldCheck size={14} className="role-icon" />
@@ -235,8 +228,7 @@ export default function TopBar({ onToggleSidebar }) {
             className={`topbar-icon-btn ${showNotifications ? 'active' : ''}`}
             onClick={() => setShowNotifications(!showNotifications)}
             title="System Notifications"
-            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-            aria-expanded={showNotifications}
+            aria-label="System Notifications"
           >
             <Bell size={17} />
             {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
@@ -265,9 +257,9 @@ export default function TopBar({ onToggleSidebar }) {
                 ) : notifications.length === 0 ? (
                   <div className="notif-empty">
                     <Bell size={28} className="notif-empty-icon" />
-                    <p className="notif-empty-title">No notifications yet</p>
+                    <p className="notif-empty-title">No Notifications Yet</p>
                     <p className="notif-empty-desc">
-                      Anchored documents, role changes and asset transfers will appear here.
+                      Live on-chain anchors, role grants, and asset transfers will appear here in real time.
                     </p>
                   </div>
                 ) : (
@@ -309,6 +301,9 @@ export default function TopBar({ onToggleSidebar }) {
                 )}
               </div>
 
+              <div className="notif-footer">
+                <span className="notif-footer-text">Decentralized Trust Network • Polygon Amoy Synced</span>
+              </div>
             </div>
           )}
         </div>
@@ -316,12 +311,8 @@ export default function TopBar({ onToggleSidebar }) {
         {/* Wallet / Identity Pill */}
         {isConnected && (
           <div className="topbar-wallet-wrapper" ref={walletRef}>
-            <button
-              className="topbar-wallet"
-              onClick={() => setShowMenu(!showMenu)}
-              aria-label="Connected account"
-              aria-expanded={showMenu}
-            >
+            <button className="topbar-wallet" onClick={() => setShowMenu(!showMenu)}>
+              <span className="wallet-live-dot" />
               {authMethod === 'uid' ? <User size={15} /> : <Wallet size={15} />}
               <span className="font-mono text-sm wallet-address">
                 {authMethod === 'uid' ? (uid || 'UID User') : truncateAddress(wallet)}
