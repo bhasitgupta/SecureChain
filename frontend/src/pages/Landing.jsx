@@ -1,281 +1,214 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, ArrowDown, X, Shield, CheckCircle2, Award } from 'lucide-react';
+import { Check, ExternalLink, Minus, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { CONTRACT_ADDRESSES, NETWORK } from '../utils/constants';
 import WalletSelector from '../components/Auth/WalletSelector';
-import ThreeBackground from '../components/Common/ThreeBackground';
-import ShapeBlur from '../components/ui/ShapeBlur';
-import BorderGlow from '../components/ui/BorderGlow';
-import { AnimatedBorder } from '../components/ui/button-border';
-import ScrollStack, { ScrollStackItem } from '../components/ui/ScrollStack';
+import TextSizeControl from '../components/Common/TextSizeControl';
+import IntegrityDemo from '../components/Landing/IntegrityDemo';
+import useEscapeKey from '../hooks/useEscapeKey';
+import dialogRef from '../utils/dialogRef';
+import useScrollProgress from '../hooks/useScrollProgress';
 import './Landing.css';
 
+const REPO_URL = 'https://github.com/bhasitgupta/SecureChain';
+
+const STEPS = [
+  { title: 'Upload the file', text: 'The document goes to file storage. Its contents are never written to the blockchain.' },
+  { title: 'Take its fingerprint', text: 'SHA-256 reduces the file to 64 characters. Change one byte and the fingerprint is completely different.' },
+  { title: 'Combine the fingerprints', text: 'Fingerprints are paired and hashed into a Merkle tree until a single root stands for the whole batch.' },
+  { title: 'Seal the root', text: 'The root is written to the document registry contract. The contract rejects a second write to the same batch.' },
+];
+
+// Mirrors the role checks in contracts/src
+const ROLES = ['Admin', 'Manager', 'Auditor', 'User'];
+const PERMISSIONS = [
+  { action: 'Assign and revoke roles', allowed: ['Admin'] },
+  { action: 'Mint, allocate and retire assets', allowed: ['Admin'] },
+  { action: 'Seal document batches', allowed: ['Admin'] },
+  { action: 'Authorise any asset transfer', allowed: ['Admin', 'Manager'] },
+  { action: 'Review the audit trail', allowed: ['Admin', 'Manager', 'Auditor'] },
+];
+
+const CONTRACTS = [
+  { key: 'IdentityAndAccessManager', title: 'Identity and access', text: 'Holds registered identities and the role of each wallet.' },
+  { key: 'DocumentAnchorRegistry', title: 'Document registry', text: 'Stores sealed Merkle roots with their block and time.' },
+  { key: 'EnterpriseAssetNFT', title: 'Asset register', text: 'Records each asset as an ERC-721 token with its owner.' },
+  { key: 'RecoveryManager', title: 'Account recovery', text: 'Moves a lost account to a new owner after a waiting period.' },
+];
+
 export default function Landing() {
-  const { isConnected, loading } = useAuth();
+  const { isConnected } = useAuth();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
+  const stepsRef = useScrollProgress();
+
+  const closeModal = () => setModalOpen(false);
+
+  useEscapeKey(modalOpen, closeModal);
 
   const handleCtaClick = () => {
     if (isConnected) {
       navigate('/dashboard');
-    } else {
-      setModalOpen(true);
+      return;
     }
+    setModalOpen(true);
   };
 
-  const handleAuthSuccess = () => {
-    setModalOpen(false);
-    navigate('/dashboard');
-  };
+  const ctaLabel = isConnected ? 'Open dashboard' : 'Connect wallet';
+  const explorer = NETWORK.blockExplorer.replace(/\/$/, '');
 
   return (
-    <div className="lex-landing">
-      {/* ── 3D Interactive Three.js Cryptographic Mesh ── */}
-      <ThreeBackground opacity={0.7} />
-      {/* ── Top Navigation Bar — Translucent Glass ── */}
-      <header className="lex-nav">
-        <div className="lex-nav-container">
-          <div className="lex-nav-brand">
-            <img src="/logo-full.png" alt="SecureChain" className="lex-brand-logo-full" />
-          </div>
+    <div className="lp">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
 
-          <button className="lex-nav-cta" onClick={handleCtaClick}>
-            {isConnected ? 'Go to Dashboard' : 'Connect Wallet'} <ArrowUpRight size={16} />
-          </button>
+      <div className="lp-strip">
+        <div className="lp-wrap lp-strip-inner">
+          <span>Running on {NETWORK.name}</span>
+          <TextSizeControl inverse />
+        </div>
+      </div>
+
+      <header className="lp-header">
+        <div className="lp-wrap lp-header-inner">
+          <a href="/" aria-label="SecureChain home"><img src="/logo-full.png" alt="SecureChain" className="lp-logo" /></a>
+          <nav className="lp-nav" aria-label="Page sections">
+            <a href="#how-it-works">How it works</a>
+            <a href="#roles">Roles</a>
+            <a href="#contracts">Contracts</a>
+          </nav>
+          <button type="button" className="btn btn-primary" onClick={handleCtaClick}>{ctaLabel}</button>
         </div>
       </header>
 
-      {/* ── Hero Section ── */}
-      <main className="lex-hero">
-        <div className="lex-hero-container">
-
-
-          <h1 className="lex-hero-title">
-            YOUR SOVEREIGN PARTNER IN EVERY TRANSACTION
-          </h1>
-
-          <p className="lex-hero-tagline">
-            SECURE IDENTITY. CONTROLLED ACCESS. VERIFIABLE ASSET OWNERSHIP.
-          </p>
-
-          <div className="lex-hero-btn-wrap">
-            <div className="lex-wireframe-polyhedron">
-              <svg viewBox="0 0 200 200" width="180" height="180" fill="none">
-                <polygon points="100,20 170,70 170,140 100,180 30,140 30,70" stroke="rgba(255, 0, 0, 0.45)" strokeWidth="1.2" strokeDasharray="4 2" />
-                <polygon points="100,20 100,180" stroke="rgba(255, 0, 0, 0.35)" strokeWidth="1" />
-                <polygon points="30,70 170,140" stroke="rgba(255, 0, 0, 0.3)" strokeWidth="1" />
-                <polygon points="170,70 30,140" stroke="rgba(255, 0, 0, 0.3)" strokeWidth="1" />
-                <polygon points="65,45 135,45 155,105 100,155 45,105" stroke="rgba(187, 213, 218, 0.65)" strokeWidth="1" />
-              </svg>
+      <main id="main-content" tabIndex={-1}>
+        <section className="lp-hero">
+          <div className="lp-wrap lp-hero-inner">
+            <div className="lp-hero-copy">
+              <h1>Know when a record has been changed.</h1>
+              <p>
+                SecureChain registers identities, assets and documents, then seals their
+                fingerprints on a public blockchain so later edits can be detected.
+              </p>
+              <div className="lp-actions">
+                <button type="button" className="btn btn-primary btn-lg" onClick={handleCtaClick}>{ctaLabel}</button>
+                <a className="btn btn-secondary btn-lg" href="#how-it-works">See how it works</a>
+              </div>
             </div>
-            <button className="lex-hero-btn" onClick={handleCtaClick}>
-              {isConnected ? 'Go to Dashboard' : 'Connect Wallet'} <ArrowUpRight size={16} />
-            </button>
+            <IntegrityDemo />
           </div>
+        </section>
 
-          {/* ── The Whole Second Page Structured As Cinematic ScrollStack Cards ── */}
-          <section className="lex-showcase-section">
-            <div className="lex-showcase-shapeblur-bg">
-              <ShapeBlur
-                variation={0}
-                pixelRatioProp={typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1}
-                shapeSize={0.95}
-                roundness={0.4}
-                borderSize={0.04}
-                circleSize={0.45}
-                circleEdge={0.8}
-              />
+        <section className="lp-section" id="how-it-works">
+          <div className="lp-wrap lp-split">
+            <div className="lp-split-head">
+              <h2>From file to sealed proof</h2>
+              <p>The four steps that seal a document version.</p>
             </div>
-
-            <ScrollStack
-              className="lex-page-scrollstack"
-              itemDistance={100}
-              itemScale={0.03}
-              itemStackDistance={30}
-              stackPosition="14%"
-              scaleEndPosition="6%"
-              baseScale={0.92}
-              scaleDuration={0.5}
-              rotationAmount={0}
-              blurAmount={1.2}
-              useWindowScroll={true}
-            >
-              {/* ── Stack Card 1: Sovereign Security Foundation & Manifesto ── */}
-              <ScrollStackItem itemClassName="lex-stack-item">
-                <BorderGlow
-                  borderRadius={28}
-                  glowRadius={32}
-                  glowColor="0 100 50"
-                  backgroundColor="linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(241, 245, 249, 0.94) 100%)"
-                  colors={['#FF0000', '#BBD5DA', '#94A3B8']}
-                >
-                  <div className="lex-page-card">
-                    <AnimatedBorder radius={28} size={100} duration={8} />
-                    <div className="lex-card-header">
-                      <div className="lex-card-tag">
-                        <span className="lex-card-tag-dot" />
-                        <span>01 / Sovereign Security Foundation</span>
-                      </div>
-                      <span className="lex-card-badge">Cryptographic Core</span>
-                    </div>
-
-                    <div className="lex-card-centerpiece">
-                      <div className="lex-card-watermark">SECURITY</div>
-                      
-                      <div className="lex-card-side-left">
-                        <p>
-                          Our decentralized framework brings cryptographic proof, zero-knowledge verification, and smart-contract access control to state registries.
-                        </p>
-                      </div>
-
-                      <div className="lex-card-emblem-wrap">
-                        <img src="/logo-icon.png" alt="SecureChain Emblem" className="lex-card-emblem-img" />
-                      </div>
-
-                      <div className="lex-card-side-right">
-                        <div className="lex-stamp">
-                          <span className="lex-stamp-stars">★★★</span>
-                          <span className="lex-stamp-text">Sovereign Verified</span>
-                        </div>
-                        <div className="lex-stamp">
-                          <span className="lex-stamp-stars">★★★</span>
-                          <span className="lex-stamp-text">Zero-Knowledge</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="lex-card-manifesto">
-                      <p className="lex-card-manifesto-text">
-                        At SecureChain, We Deliver Sovereign Blockchain Solutions Through Expertise, Precision, And A <span className="highlight">Security Focused Mindset</span>. Backed By Cryptographic Proof And Immutable Governance, We Protect Every Record Every Step Of The Way.
-                      </p>
-                    </div>
+            <ol className="lp-steps" ref={stepsRef}>
+              {STEPS.map((step, i) => (
+                <li key={step.title}>
+                  <span className="lp-step-num" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
                   </div>
-                </BorderGlow>
-              </ScrollStackItem>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-              {/* ── Stack Card 2: Enterprise Architecture Pillars ── */}
-              <ScrollStackItem itemClassName="lex-stack-item">
-                <BorderGlow
-                  borderRadius={28}
-                  glowRadius={32}
-                  glowColor="188 33 80"
-                  backgroundColor="linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(241, 245, 249, 0.94) 100%)"
-                  colors={['#BBD5DA', '#FF0000', '#64748B']}
-                >
-                  <div className="lex-page-card">
-                    <AnimatedBorder radius={28} size={100} duration={9} />
-                    <div className="lex-card-header">
-                      <div className="lex-card-tag">
-                        <span className="lex-card-tag-dot" />
-                        <span>02 / Enterprise Architecture Framework</span>
-                      </div>
-                      <span className="lex-card-badge">EVM + Merkle Layer</span>
-                    </div>
+        <section className="lp-section lp-section-tint" id="roles">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <h2>Each role can do only its own job</h2>
+              <p>The smart contracts check the caller's role before they accept a change.</p>
+            </div>
+            <div className="table-container" tabIndex={0} role="region" aria-label="Permissions by role">
+              <table className="table lp-roles">
+                <thead>
+                  <tr>
+                    <th scope="col">Action</th>
+                    {ROLES.map(r => <th scope="col" key={r}>{r}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {PERMISSIONS.map(p => (
+                    <tr key={p.action}>
+                      <th scope="row">{p.action}</th>
+                      {ROLES.map(r => (
+                        <td key={r}>
+                          {p.allowed.includes(r)
+                            ? <Check size={20} className="lp-yes" role="img" aria-label="Allowed" />
+                            : <Minus size={20} className="lp-no" role="img" aria-label="Not allowed" />}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-                    <div className="lex-pillars-grid">
-                      <div className="lex-pillar-box">
-                        <div className="lex-pillar-num">01 / IDENTITY</div>
-                        <h4 className="lex-pillar-title">Zero-Knowledge DID Registry</h4>
-                        <p className="lex-pillar-desc">
-                          Decentralized sovereign identity verification with W3C compliant DID documents, selective cryptographic disclosure, and non-custodial credentials.
-                        </p>
-                      </div>
-
-                      <div className="lex-pillar-box">
-                        <div className="lex-pillar-num">02 / ACCESS</div>
-                        <h4 className="lex-pillar-title">Smart Contract RBAC</h4>
-                        <p className="lex-pillar-desc">
-                          Hardware-grade role-based access control with granular bitmask permissions, dynamic guardian recovery, and multi-tier state authorization.
-                        </p>
-                      </div>
-
-                      <div className="lex-pillar-box">
-                        <div className="lex-pillar-num">03 / PROOF</div>
-                        <h4 className="lex-pillar-title">Immutable Merkle Anchors</h4>
-                        <p className="lex-pillar-desc">
-                          High-throughput document proof batching anchored on-chain with ECDSA-256 signatures and instant zero-knowledge attestation verification.
-                        </p>
-                      </div>
-                    </div>
+        <section className="lp-section" id="contracts">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <h2>Check the contracts yourself</h2>
+              <p>All four are deployed on {NETWORK.name}. Open any address to read its transactions.</p>
+            </div>
+            <ul className="lp-contracts">
+              {CONTRACTS.map(c => (
+                <li key={c.key}>
+                  <div>
+                    <h3>{c.title}</h3>
+                    <p>{c.text}</p>
                   </div>
-                </BorderGlow>
-              </ScrollStackItem>
-
-              {/* ── Stack Card 3: Cryptographic State & Network Metrics ── */}
-              <ScrollStackItem itemClassName="lex-stack-item">
-                <BorderGlow
-                  borderRadius={28}
-                  glowRadius={32}
-                  glowColor="0 100 50"
-                  backgroundColor="linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(241, 245, 249, 0.94) 100%)"
-                  colors={['#FF0000', '#CBD5E1', '#0F172A']}
-                >
-                  <div className="lex-page-card">
-                    <AnimatedBorder radius={28} size={100} duration={10} />
-                    <div className="lex-card-header">
-                      <div className="lex-card-tag">
-                        <span className="lex-card-tag-dot" />
-                        <span>03 / Immutable State & Ledger Metrics</span>
-                      </div>
-                      <span className="lex-card-badge">Polygon Proofs</span>
-                    </div>
-
-                    <div className="lex-card-metrics-grid">
-                      <div className="lex-card-metric-cell">
-                        <span className="lex-card-metric-val">100%</span>
-                        <span className="lex-card-metric-label">Smart-Contract Enforced</span>
-                        <span className="lex-card-metric-sub">Zero Admin Overrides</span>
-                      </div>
-                      <div className="lex-card-metric-cell">
-                        <span className="lex-card-metric-val">0-Sec</span>
-                        <span className="lex-card-metric-label">Replay-Protected State</span>
-                        <span className="lex-card-metric-sub">Nonce Non-Repudiation</span>
-                      </div>
-                      <div className="lex-card-metric-cell">
-                        <span className="lex-card-metric-val">256-Bit</span>
-                        <span className="lex-card-metric-label">ECDSA Cryptography</span>
-                        <span className="lex-card-metric-sub">Hardware Key Security</span>
-                      </div>
-                      <div className="lex-card-metric-cell">
-                        <span className="lex-card-metric-val">100%</span>
-                        <span className="lex-card-metric-label">Immutable Audit Trail</span>
-                        <span className="lex-card-metric-sub">Polygon Mainnet Anchored</span>
-                      </div>
-                    </div>
-
-                    <div className="lex-card-footer-cta">
-                      <span className="lex-card-footer-info">
-                        Decentralized control plane independently verifiable across all state registries.
-                      </span>
-                      <button className="lex-card-footer-btn" onClick={handleCtaClick}>
-                        {isConnected ? 'Go to Dashboard' : 'Connect Wallet'} <ArrowUpRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </BorderGlow>
-              </ScrollStackItem>
-            </ScrollStack>
-          </section>
-        </div>
+                  <a href={`${explorer}/address/${CONTRACT_ADDRESSES[c.key]}`} target="_blank" rel="noreferrer">
+                    <code>{CONTRACT_ADDRESSES[c.key]}</code>
+                    <ExternalLink size={16} aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
 
-      {/* ── Wallet Selector Modal ── */}
+      <footer className="lp-footer">
+        <div className="lp-wrap lp-footer-inner">
+          <p>
+            SecureChain is an independent open source project. It runs on a test network and is
+            not operated or endorsed by any government body.
+          </p>
+          <nav aria-label="Project">
+            <a href={REPO_URL} target="_blank" rel="noreferrer">Source code</a>
+            <a href={`${REPO_URL}/blob/main/SECURITY.md`} target="_blank" rel="noreferrer">Report a vulnerability</a>
+            <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT License</a>
+          </nav>
+        </div>
+      </footer>
+
       {modalOpen && (
-        <div className="lex-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="lex-modal-card animate-fade-scale" onClick={e => e.stopPropagation()}>
-            <div className="lex-modal-header">
-              <div className="lex-modal-title-wrap">
-                <span className="lex-modal-tag">OFFICIAL GATEWAY</span>
-                <h3 className="lex-modal-title">Connect Wallet</h3>
-              </div>
-              <button className="lex-modal-close" onClick={() => setModalOpen(false)}>
-                <X size={18} />
+        <div className="modal-overlay" onClick={closeModal}>
+          <div
+            className="modal-content lp-dialog animate-fade-scale"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="connect-title"
+            tabIndex={-1}
+            ref={dialogRef}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="lp-dialog-head">
+              <h2 id="connect-title">Connect wallet</h2>
+              <button type="button" className="btn-icon btn-ghost" onClick={closeModal} aria-label="Close">
+                <X size={20} />
               </button>
             </div>
-
-            <div className="lex-modal-body">
-              <WalletSelector onSuccess={handleAuthSuccess} />
-            </div>
+            <WalletSelector onSuccess={() => { setModalOpen(false); navigate('/dashboard'); }} />
           </div>
         </div>
       )}

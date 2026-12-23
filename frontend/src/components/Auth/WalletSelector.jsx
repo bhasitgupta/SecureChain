@@ -65,7 +65,7 @@ export default function WalletSelector({ onSuccess }) {
     return (
       <div className="ws-success">
         <CheckCircle size={48} />
-        <p>Wallet Connected Successfully</p>
+        <p>Wallet connected</p>
       </div>
     );
   }
@@ -111,14 +111,14 @@ export default function WalletSelector({ onSuccess }) {
         onClick={handleConnect}
       >
         {connecting ? (
-          <><Loader2 size={16} className="spin" /> Connecting...</>
+          <><Loader2 size={16} className="spin" /> Connecting</>
         ) : (
-          'Connect Wallet'
+          'Connect wallet'
         )}
       </button>
 
       <p className="ws-terms">
-        By connecting, you agree to the platform's Terms of Service and Privacy Policy.
+        Your wallet will ask you to sign a message. Signing in does not move funds.
       </p>
     </div>
   );
