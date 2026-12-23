@@ -1,0 +1,200 @@
+.cap {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 24px 40px;
+}
+
+.cap-slide {
+  position: sticky;
+  top: calc(96px + var(--i) * 22px);
+  padding-bottom: 60px;
+}
+
+.cap-card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+  min-height: min(600px, calc(100svh - 190px));
+  padding: 56px;
+  border-radius: 36px;
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  box-shadow: 0 -12px 50px -20px rgba(15, 23, 42, 0.18);
+  transform-origin: top center;
+}
+
+.cap-card-white { background: #FFFFFF; }
+.cap-card-mint { background: #DCEBEE; border-color: #C6DCE1; }
+.cap-card-slate { background: var(--color-slate-900); border-color: var(--color-slate-900); color: #fff; }
+
+.cap-copy h3 {
+  font-size: clamp(1.9rem, 3.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin-bottom: 20px;
+}
+
+.cap-copy p { font-size: 1.06rem; line-height: 1.7; color: var(--text-secondary); max-width: 430px; }
+.cap-card-slate .cap-copy p { color: #CBD5E1; }
+
+.cap-visual { min-width: 0; }
+
+/* ── Identity card ── */
+.cap-id { perspective: 1100px; display: grid; place-items: center; padding: 36px 0; }
+
+.cap-id-card {
+  position: relative;
+  width: min(470px, 100%);
+  aspect-ratio: 1.6;
+  padding: 28px;
+  border-radius: 26px;
+  background: linear-gradient(140deg, #F8FAFC, #DCE8EC 60%, #BBD5DA);
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 50px 70px -36px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(148, 163, 184, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cap-id-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cap-id-top img { width: 46px; height: 46px; object-fit: contain; }
+
+.cap-id-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #047857;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cap-id-chip {
+  width: 52px;
+  height: 38px;
+  margin-top: auto;
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(15, 23, 42, 0.35) 32% 34%, transparent 34% 66%, rgba(15, 23, 42, 0.35) 66% 68%, transparent 68%),
+    linear-gradient(transparent 48%, rgba(15, 23, 42, 0.35) 48% 51%, transparent 51%),
+    linear-gradient(135deg, #CBD5E1, #94A3B8);
+}
+
+.cap-id-name { margin-top: 18px; font-weight: 700; font-size: 1.15rem; color: var(--color-slate-900); }
+.cap-id-did { font: 500 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--color-slate-700); }
+.cap-id-shine { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; }
+
+/* ── Access ── */
+.cap-access { background: #fff; border-radius: 26px; padding: 22px; box-shadow: 0 40px 60px -40px rgba(15, 23, 42, 0.4); }
+
+.cap-roles { display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px; border-radius: 16px; background: var(--color-slate-100); }
+
+.cap-roles button {
+  position: relative;
+  padding: 12px 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: 12px;
+}
+
+.cap-roles button > span:last-child { position: relative; z-index: 1; transition: color 0.2s ease; }
+.cap-roles button[aria-pressed='true'] > span:last-child { color: #fff; }
+.cap-role-pill { position: absolute; inset: 0; border-radius: 12px; background: var(--color-slate-900); }
+
+.cap-perms { margin-top: 12px; }
+
+.cap-perms li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 10px;
+  font-weight: 500;
+  color: var(--color-slate-500);
+  border-bottom: 1px solid var(--color-slate-200);
+  transition: color 0.25s ease;
+}
+
+.cap-perms li:last-child { border-bottom: none; }
+.cap-perms li.is-on { color: var(--color-slate-900); }
+
+.cap-perm-mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-slate-100);
+  color: var(--color-slate-500);
+  transition: background 0.25s ease, color 0.25s ease;
+  transition-delay: inherit;
+}
+
+.cap-perms li.is-on .cap-perm-mark { background: var(--color-action); color: #fff; }
+
+/* ── Assets ── */
+.cap-lane { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.cap-slot-well {
+  aspect-ratio: 0.86;
+  border-radius: 24px;
+  border: 2px dashed #475569;
+  padding: 10px;
+}
+
+.cap-token {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--color-slate-900);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.6);
+}
+
+.cap-token svg { flex: 1; min-height: 0; width: 100%; }
+.cap-token strong { padding: 14px 16px; font-size: 1rem; }
+
+.cap-owner { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 0.92rem; font-weight: 500; color: #CBD5E1; }
+
+.cap-transfer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px auto 0;
+  padding: 13px 24px;
+  border-radius: 10px;
+  background: var(--color-action);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cap-transfer:hover { background: #D90000; transform: translateY(-2px); }
+.cap-transfer:active { transform: scale(0.98); }
+.cap-transfer svg { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.cap-card-slate :focus-visible { outline-color: #fff; }
+
+@media (max-width: 900px) {
+  .cap { padding: 24px 16px 72px; }
+  .cap-slide { position: relative; top: auto; padding-bottom: 20px; }
+  .cap-card { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding: 32px 22px; border-radius: 28px; transform: none !important; }
+  .cap-id { padding: 8px 0; }
+  .cap-id-card { padding: 20px; }
+  .cap-access { padding: 14px; }
+  .cap-roles button { font-size: 0.82rem; }
+}
+
+@media (max-width: 560px) {
+  .cap-id-chip { display: none; }
+  .cap-id-name { margin-top: auto; }
+}

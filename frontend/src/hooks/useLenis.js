@@ -25,6 +25,7 @@ export default function useLenis() {
       smoothWheel: true,
       wheelMultiplier: 1.0,
       touchMultiplier: 2,
+      anchors: true,
     });
 
     let rafId;
