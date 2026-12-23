@@ -1,0 +1,20 @@
+.text-size { display: inline-flex; gap: 2px; }
+
+.text-size button {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.text-size button:hover { background: var(--color-slate-100); color: var(--text-primary); }
+.text-size button[aria-pressed='true'] { background: var(--blue-100); color: var(--navy-800); }
+
+.text-size-inverse button { color: #C6D3EE; }
+.text-size-inverse button:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+.text-size-inverse button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+.text-size-inverse button:focus-visible { outline-color: #FFFFFF; }

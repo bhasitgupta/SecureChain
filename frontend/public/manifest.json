@@ -1,24 +1,17 @@
 {
   "short_name": "SecureChain",
-  "name": "SecureChain — Zero-Knowledge Enterprise Identity & Document Provenance",
+  "name": "SecureChain: tamper-evident records",
   "icons": [
     {
       "src": "/logo-icon.png",
       "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/logo-full.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any maskable"
+      "sizes": "548x540",
+      "purpose": "any"
     }
   ],
   "start_url": "/",
-  "background_color": "#07090e",
-  "theme_color": "#07090e",
+  "background_color": "#FFFFFF",
+  "theme_color": "#061A40",
   "display": "standalone",
-  "orientation": "portrait",
-  "description": "Enterprise trust platform featuring zero-knowledge identity, verifiable asset ownership (ERC-721), and cryptographic Merkle document provenance anchored on Polygon Amoy."
+  "description": "Register identities, assets and documents, and seal their fingerprints on Polygon Amoy."
 }
