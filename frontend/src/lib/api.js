@@ -74,72 +74,17 @@ export function broadcastLiveEvent(type, payload = {}) {
   } catch {}
 }
 
-// ── Dynamic Cloud Audit & Document Registries (Supabase S3 Web Crypto SigV4) ──
+// ── Dynamic Cloud Audit & Document Registries (public read only) ──
 export const CLOUD_AUDIT_REGISTRY_URL = 'https://zslaxuawwjieykhginxe.supabase.co/storage/v1/object/public/asset-thumbnails/audit-registry.json';
 export const CLOUD_DOCUMENTS_REGISTRY_URL = 'https://zslaxuawwjieykhginxe.supabase.co/storage/v1/object/public/asset-thumbnails/documents-registry.json';
 export const CLOUD_IDENTITIES_REGISTRY_URL = 'https://zslaxuawwjieykhginxe.supabase.co/storage/v1/object/public/asset-thumbnails/identities-registry.json';
 export const CLOUD_ROLES_REGISTRY_URL = 'https://zslaxuawwjieykhginxe.supabase.co/storage/v1/object/public/asset-thumbnails/roles-registry.json';
 
-const S3_BUCKET = 'asset-thumbnails';
-const S3_REGION = 'ap-southeast-1';
-const S3_ACCESS_KEY = '5d9ea48d7120c3166091eb897edd0d5d';
-const S3_SECRET_KEY = 'f542e77d366cd648a5d3140fe5d6800d76f2cad86f2d63206830fde148a34ed3';
-const S3_HOST = 'zslaxuawwjieykhginxe.supabase.co';
-
-async function s3PutJson(objectKey, data) {
-  const jsonStr = JSON.stringify(data, null, 2);
-  const buffer = new TextEncoder().encode(jsonStr);
-  const mimeType = 'application/json';
-  const path = `/storage/v1/s3/${S3_BUCKET}/${objectKey}`;
-
-  const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-  const dateStamp = amzDate.substring(0, 8);
-
-  const hashBuf = await crypto.subtle.digest('SHA-256', buffer);
-  const payloadHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-  const canonicalHeaders =
-    `content-type:${mimeType}\n` +
-    `host:${S3_HOST}\n` +
-    `x-amz-content-sha256:${payloadHash}\n` +
-    `x-amz-date:${amzDate}\n`;
-  const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
-
-  const canonicalRequest = ['PUT', path, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
-  const canonicalReqHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalRequest));
-  const canonicalReqHash = Array.from(new Uint8Array(canonicalReqHashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-  const algorithm = 'AWS4-HMAC-SHA256';
-  const credentialScope = `${dateStamp}/${S3_REGION}/s3/aws4_request`;
-  const stringToSign = [algorithm, amzDate, credentialScope, canonicalReqHash].join('\n');
-
-  async function hmac(keyData, msgStr) {
-    const key = await crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msgStr));
-    return new Uint8Array(sig);
-  }
-
-  const kDate = await hmac(new TextEncoder().encode('AWS4' + S3_SECRET_KEY), dateStamp);
-  const kRegion = await hmac(kDate, S3_REGION);
-  const kService = await hmac(kRegion, 's3');
-  const kSigning = await hmac(kService, 'aws4_request');
-  const finalSigBuf = await hmac(kSigning, stringToSign);
-  const signature = Array.from(finalSigBuf).map(b => b.toString(16).padStart(2, '0')).join('');
-
-  const authHeader = `${algorithm} Credential=${S3_ACCESS_KEY}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-
-  return fetch(`https://${S3_HOST}${path}`, {
-    method: 'PUT',
-    headers: {
-      Host: S3_HOST,
-      'Content-Type': mimeType,
-      'x-amz-date': amzDate,
-      'x-amz-content-sha256': payloadHash,
-      Authorization: authHeader,
-    },
-    body: buffer,
-  });
+// Browser code is public, so it must never hold storage credentials.
+// Writes stay off until a signed-in server endpoint handles them; callers
+// treat { ok: false } as "not synced" and keep the local copy.
+async function s3PutJson() {
+  return { ok: false };
 }
 
 export async function fetchAuditEventsFromCloud() {
@@ -557,79 +502,10 @@ export async function getAmoyGasOverrides(provider) {
 }
 
 /**
- * Uploads confidential document file blob to persistent Supabase S3 bucket 'documents'
- * using Web Crypto SigV4 so documents are permanently stored and downloadable.
+ * Cloud upload of document files is off: it needs storage credentials, which
+ * belong on the server. Returns null so callers keep the local copy.
  */
-export async function uploadDocumentFileToCloud(file, onProgress) {
-  if (!file || !(file instanceof Blob)) return null;
-  try {
-    if (onProgress) onProgress('Storing document in cloud bucket...');
-    const buffer = await file.arrayBuffer();
-    const cleanName = (file.name || 'document.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const objectKey = `doc_${Date.now()}_${cleanName}`;
-    const mimeType = file.type || 'application/octet-stream';
-    const bucket = 'documents';
-    const region = 'ap-southeast-1';
-    const accessKey = '5d9ea48d7120c3166091eb897edd0d5d';
-    const secretKey = 'f542e77d366cd648a5d3140fe5d6800d76f2cad86f2d63206830fde148a34ed3';
-    const host = 'zslaxuawwjieykhginxe.supabase.co';
-    const path = `/storage/v1/s3/${bucket}/${objectKey}`;
-
-    const now = new Date();
-    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const dateStamp = amzDate.substring(0, 8);
-
-    const hashBuf = await crypto.subtle.digest('SHA-256', buffer);
-    const payloadHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const canonicalHeaders =
-      `content-type:${mimeType}\n` +
-      `host:${host}\n` +
-      `x-amz-content-sha256:${payloadHash}\n` +
-      `x-amz-date:${amzDate}\n`;
-    const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
-
-    const canonicalRequest = ['PUT', path, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
-    const canonicalReqHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalRequest));
-    const canonicalReqHash = Array.from(new Uint8Array(canonicalReqHashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const algorithm = 'AWS4-HMAC-SHA256';
-    const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
-    const stringToSign = [algorithm, amzDate, credentialScope, canonicalReqHash].join('\n');
-
-    async function hmac(keyData, msgStr) {
-      const key = await crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-      const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msgStr));
-      return new Uint8Array(sig);
-    }
-
-    const kDate = await hmac(new TextEncoder().encode('AWS4' + secretKey), dateStamp);
-    const kRegion = await hmac(kDate, region);
-    const kService = await hmac(kRegion, 's3');
-    const kSigning = await hmac(kService, 'aws4_request');
-    const finalSigBuf = await hmac(kSigning, stringToSign);
-    const signature = Array.from(finalSigBuf).map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const authHeader = `${algorithm} Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-
-    const res = await fetch(`https://${host}${path}`, {
-      method: 'PUT',
-      headers: {
-        Host: host,
-        'Content-Type': mimeType,
-        'x-amz-date': amzDate,
-        'x-amz-content-sha256': payloadHash,
-        Authorization: authHeader,
-      },
-      body: buffer,
-    });
-
-    if (res.ok) {
-      return `https://${host}/storage/v1/object/public/${bucket}/${objectKey}`;
-    }
-  } catch (err) {
-    console.warn('Failed to upload document file to Supabase S3:', err);
-  }
+export async function uploadDocumentFileToCloud() {
   return null;
 }
 
@@ -1972,105 +1848,11 @@ export async function fetchAssets() {
   return allAssets;
 }
 
-export async function uploadAssetImageToCloud(file, onProgress) {
-  if (!file || !(file instanceof Blob)) return null;
-
-  try {
-    if (onProgress) onProgress('Uploading HD asset image to cloud storage...');
-    const buffer = await file.arrayBuffer();
-    const cleanName = (file.name || 'image.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const objectKey = `thumb_${Date.now()}_${cleanName}`;
-    const mimeType = file.type || 'image/jpeg';
-    const bucket = 'asset-thumbnails';
-    const region = 'ap-southeast-1';
-    const accessKey = '5d9ea48d7120c3166091eb897edd0d5d';
-    const secretKey = 'f542e77d366cd648a5d3140fe5d6800d76f2cad86f2d63206830fde148a34ed3';
-    const host = 'zslaxuawwjieykhginxe.supabase.co';
-    const path = `/storage/v1/s3/${bucket}/${objectKey}`;
-
-    const now = new Date();
-    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const dateStamp = amzDate.substring(0, 8);
-
-    const hashBuf = await crypto.subtle.digest('SHA-256', buffer);
-    const payloadHash = Array.from(new Uint8Array(hashBuf))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const canonicalHeaders =
-      `content-type:${mimeType}\n` +
-      `host:${host}\n` +
-      `x-amz-content-sha256:${payloadHash}\n` +
-      `x-amz-date:${amzDate}\n`;
-    const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
-
-    const canonicalRequest = [
-      'PUT',
-      path,
-      '',
-      canonicalHeaders,
-      signedHeaders,
-      payloadHash,
-    ].join('\n');
-
-    const canonicalReqHashBuf = await crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(canonicalRequest)
-    );
-    const canonicalReqHash = Array.from(new Uint8Array(canonicalReqHashBuf))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const algorithm = 'AWS4-HMAC-SHA256';
-    const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
-    const stringToSign = [
-      algorithm,
-      amzDate,
-      credentialScope,
-      canonicalReqHash,
-    ].join('\n');
-
-    async function hmac(keyData, msgStr) {
-      const key = await crypto.subtle.importKey(
-        'raw',
-        keyData,
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['sign']
-      );
-      const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msgStr));
-      return new Uint8Array(sig);
-    }
-
-    const kDate = await hmac(new TextEncoder().encode('AWS4' + secretKey), dateStamp);
-    const kRegion = await hmac(kDate, region);
-    const kService = await hmac(kRegion, 's3');
-    const kSigning = await hmac(kService, 'aws4_request');
-    const finalSigBuf = await hmac(kSigning, stringToSign);
-    const signature = Array.from(finalSigBuf)
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const authHeader = `${algorithm} Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-
-    const res = await fetch(`https://${host}${path}`, {
-      method: 'PUT',
-      headers: {
-        Host: host,
-        'Content-Type': mimeType,
-        'x-amz-date': amzDate,
-        'x-amz-content-sha256': payloadHash,
-        Authorization: authHeader,
-      },
-      body: buffer,
-    });
-
-    if (res.ok) {
-      return `https://${host}/storage/v1/object/public/${bucket}/${objectKey}`;
-    }
-  } catch (err) {
-    console.warn('[Storage] Direct cloud upload deferred:', err);
-  }
+/**
+ * Cloud upload of asset images is off for the same reason. Returns null so
+ * minting falls back to a small embedded image.
+ */
+export async function uploadAssetImageToCloud() {
   return null;
 }
 
@@ -2224,8 +2006,8 @@ export async function mintAsset({ to, assetClass, metadataURI, file, imageUrl, o
       // STEP 4: Parallelize thumbnail upload + on-chain metadata prep
       let onChainImageUrl = '';
 
-      // Direct cloud storage upload via Web Crypto SigV4: guarantees full resolution HD image
-      // on Polygonscan and in MetaMask wallet without bloating EVM calldata
+      // Uses the cloud image when a server upload returns one, else a small embedded image,
+      // so EVM calldata stays small
       if (file) {
         try {
           const cloudUrl = await uploadAssetImageToCloud(file, onProgress);
